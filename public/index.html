@@ -1,0 +1,116 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HUSKY - Honest Ultimate SKY</title>
+<style>
+:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:640px;margin:auto;padding:12px}
+h1{color:#2b8ae2;margin:0}input,textarea,select,button{font:inherit;padding:8px;margin:2px;max-width:95%}
+textarea{width:95%;height:6em}.card,form{border:1px solid #8886;border-radius:8px;padding:8px;margin:8px 0}
+pre{overflow:auto;background:#8882;padding:8px}p{overflow-wrap:anywhere}#msg{min-height:1.5em;font-weight:bold}
+</style>
+<h1>HUSKY</h1><small>Honest Ultimate SKY</small><nav id="nav"></nav><div id="me"></div>
+<div id="msg" role="status"></div><div id="forms"></div><div id="list"></div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, ...kids) => { const e = document.createElement(tag); e.textContent = text ?? ''; e.append(...kids); return e; };
+const btn = (text, fn) => { const b = el('button', text); b.type = 'button'; b.onclick = fn; return b; };
+let tab = 'home', me, room = '広場';
+async function api(path, body) {
+  const r = await fetch('/api/' + path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!r.ok) { const e = new Error(d.error); e.status = r.status; throw e; }
+  return d;
+}
+const fail = e => e.status === 401 ? auth() : $('msg').textContent = e.message;
+async function act(name, body) {
+  try { const d = await api('do/' + name, body); $('msg').textContent = d.msg; await refresh(); return true; }
+  catch (e) { fail(e); }
+}
+// fields: [name, label, type]
+function form(label, fields, submit) {
+  const f = el('form');
+  for (const [name, ph, type = 'text'] of fields) {
+    const i = el(type === 'area' ? 'textarea' : 'input');
+    if (type !== 'area') i.type = type;
+    i.name = name; i.placeholder = ph; i.ariaLabel = ph; i.required = !ph.includes('任意'); f.append(i);
+  }
+  f.append(el('button', label));
+  f.onsubmit = async ev => { ev.preventDefault(); if (await submit(Object.fromEntries(new FormData(f)))) f.reset(); };
+  return f;
+}
+function auth() {
+  me = null; $('nav').replaceChildren(); $('me').replaceChildren(); $('list').replaceChildren(); $('msg').textContent = '';
+  const go = path => async d => { try { await api(path, d); open('home'); } catch (e) { $('msg').textContent = e.message; } };
+  $('forms').replaceChildren(
+    el('h2', 'ログイン'), form('ログイン', [['name', 'ID・ニックネーム・メール'], ['password', 'パスワード', 'password']], go('login')),
+    el('h2', '新規参加'), form('参加する', [['uid', 'ID(半角英数字)'], ['nick', 'ニックネーム'], ['password', 'パスワード(8文字以上)', 'password'], ['email', 'メール(任意)', 'email']], go('register')));
+}
+const simple = (name, label, fields) => form(label, fields, d => act(name, d));
+const amount = [['amount', '金額', 'number']];
+const ask = (label, name, id, key, q) => btn(label, () => { const v = prompt(q); if (v) act(name, { id, [key]: v }); });
+const del = (type, r) => r.mine || me.admin ? btn('削除', () => confirm('削除しますか？') && act('remove', { type, id: r.id })) : '';
+const names = { work: '仕事', bonus: 'ボーナス', transfer: '送金', deposit: '預金', withdraw: '引き出し', borrow: '借入', repay: '返済', buy: '売買', found: '起業', invest: '出資', salary: '給料', buyshare: '株購入', sellshare: '株売却', postjob: '依頼', approve: '依頼報酬', canceljob: '依頼取消', janken: 'じゃんけん', slot: 'スロット', dice: '丁半', bid: '入札', settle: '精算', ticket: '宝くじ' };
+function game() {
+  const bet = el('input'); bet.type = 'number'; bet.value = 10; bet.ariaLabel = '賭け金';
+  const play = (label, name, extra) => btn(label, () => act(name, { bet: bet.value, ...extra }));
+  return [el('p', '賭け金（100まで）'), bet,
+    el('h3', 'じゃんけん'), ...['グー', 'チョキ', 'パー'].map((h, i) => play(h, 'janken', { hand: i })),
+    el('h3', 'スロット（3つ揃いで10倍もうけ）'), play('回す', 'slot'),
+    el('h3', '丁半'), play('丁（偶数）', 'dice', { pick: 0 }), play('半（奇数）', 'dice', { pick: 1 }),
+    el('h3', '宝くじ（1枚100、日付が変わると抽選）'), simple('ticket', '買う', [['qty', '枚数（10まで）', 'number']])];
+}
+const pages = {
+  home: ['ホーム', () => [btn('働く(1時間に1回)', () => act('work', {})), btn('ログインボーナス', () => act('bonus', {})),
+    simple('transfer', '送金', [['to', '相手のIDかニックネーム'], ...amount]),
+    el('h3', '銀行(預金は1日1%、借入は利息10%)'),
+    simple('deposit', '預ける', amount), simple('withdraw', '引き出す', amount),
+    simple('borrow', '借りる', amount), simple('repay', '返す', amount), el('h3', '長者番付')],
+    r => el('p', `${r.nick}：${r.total}`)],
+  history: ['通帳', () => [], r => el('p', `${r.at}　${names[r.action] || ''}　${r.diff > 0 ? '+' : ''}${r.diff}`)],
+  market: ['フリマ', () => [simple('sell', '出品', [['title', '商品名'], ['body', '説明'], ['price', '価格', 'number']])],
+    r => el('div', '', el('b', `${r.title}　${r.price}`), el('p', `${r.body}（出品者: ${r.nick}）`),
+      r.owned ? el('span', '持ち物 ', ask('再出品', 'relist', r.id, 'price', '販売価格'))
+      : r.mine ? '' : btn('購入', () => confirm(`${r.price}で購入しますか？`) && act('buy', { id: r.id })), r.owned ? '' : del('item', r))],
+  company: ['会社・株', () => [simple('found', '起業(1000)', [['name', '会社名']]), simple('invest', '所属会社に出資', amount), btn('退社', () => act('leave', {}))],
+    r => el('div', '', el('b', r.name), el('p', `社長: ${r.nick} / 社員: ${r.members} / 資金: ${r.money}${me.company === r.id ? '（所属中）' : ''}`),
+      el('p', `株価: 約${r.total > 0 ? Math.ceil(r.money / r.total) : r.money + 10} / 発行: ${r.total} / 保有: ${r.held}`),
+      btn('入社', () => act('join', { id: r.id })),
+      ask('株を買う', 'buyshare', r.id, 'qty', '何株？'), ask('株を売る', 'sellshare', r.id, 'qty', '何株？'),
+      ask('全員に給料(社長)', 'salary', r.id, 'amount', '1人あたりの金額'))],
+  jobs: ['依頼', () => [simple('postjob', '依頼を出す', [['title', '依頼内容'], ['reward', '報酬', 'number']])],
+    r => { const b = (label, name) => btn(label, () => act(name, { id: r.id }));
+      return el('div', '', el('b', `${r.title}　報酬 ${r.reward}`), el('p', `依頼者: ${r.nick} / 担当: ${r.wnick || '募集中'}`),
+        r.mine ? (r.worker ? b('完了を承認して支払う', 'approve') : b('取り消す', 'canceljob'))
+        : r.working ? b('辞退', 'quitjob') : r.worker ? '' : b('受ける', 'takejob')); }],
+  auction: ['オークション', () => [simple('auction', '出品', [['title', '商品名'], ['price', '開始価格', 'number'], ['hours', '時間（1〜72）', 'number']])],
+    r => el('div', '', el('b', `${r.title}　現在 ${r.price}`), el('p', `出品者: ${r.nick} / 最高入札: ${r.wnick || 'なし'} / 締切: ${r.ends}`),
+      ask('入札', 'bid', r.id, 'amount', '入札額'))],
+  news: ['ニュース', () => [], r => el('p', `${r.at}　${r.body}`)],
+  chat: ['トーク', () => [el('p', `部屋: ${room}`),
+    form('部屋を移動', [['room', '部屋名（新しい名前で作成）']], d => { room = d.room.trim().slice(0, 20) || '広場'; open('chat'); }),
+    form('送信', [['body', 'メッセージ']], d => act('chat', { ...d, room }))], r => el('p', '', el('b', r.nick + '： '), r.body, del('chat', r))],
+  dm: ['DM', () => [simple('dm', '送信', [['to', '相手のIDかニックネーム'], ['body', 'メッセージ']])],
+    r => el('p', '', el('b', `${r.nick} → ${r.dnick}： `), r.body, del('chat', r))],
+  code: ['コード', () => [simple('code', '共有', [['title', 'タイトル'], ['body', 'コード', 'area']])],
+    r => el('div', '', el('b', `${r.title}（${r.nick}）`), el('pre', r.body), btn('コピー', () => navigator.clipboard.writeText(r.body)), del('code', r))],
+  game: ['ゲーム', game],
+  settings: ['設定', () => [el('h3', 'パスワード変更'), simple('password', '変更', [['old', '今のパスワード', 'password'], ['password', '新しいパスワード', 'password']]),
+    ...(me?.admin ? [el('h3', '管理者'), simple('news', 'お知らせを出す', [['body', '本文']]),
+      simple('ban', '停止/解除', [['name', 'IDかニックネーム']]),
+      simple('reset', 'パスワード再設定', [['name', 'IDかニックネーム'], ['password', '仮パスワード', 'password']])] : [])]],
+};
+async function refresh() {
+  const at = tab, d = await api('view/' + at + '?room=' + encodeURIComponent(room));
+  if (at !== tab) return;
+  me = d.me;
+  $('me').textContent = `${me.nick}(@${me.uid})　所持金 ${me.money} / 預金 ${me.savings} / 借金 ${me.debt}`;
+  $('list').replaceChildren(...d.rows.map(r => { const e = pages[at][2](r); e.className = 'card'; return e; }));
+}
+async function open(name) {
+  tab = name; $('msg').textContent = ''; $('list').replaceChildren();
+  $('nav').replaceChildren(...Object.entries(pages).map(([k, p]) => btn(p[0], () => open(k))),
+    btn('ログアウト', () => api('logout', {}).then(auth, fail)));
+  $('forms').replaceChildren(...pages[name][1]());
+  await refresh().catch(fail);
+}
+setInterval(() => me && ['chat', 'dm'].includes(tab) && refresh().catch(fail), 5000);
+open('home');
+</script></html>
