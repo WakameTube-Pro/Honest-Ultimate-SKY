@@ -2,60 +2,61 @@
 <title>HUSKY - Honest Ultimate SKY</title>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#eef5fc;--card:#fff;--ink:#14243a;--line:#c9dcf0;--sky:#1565c0;--sun:#ffb547}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1b2d;--card:#182942;--ink:#e8f1fc;--line:#2c4364;--sky:#3b82d6}}
-*{box-sizing:border-box}body{font-family:'Zen Maru Gothic',system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:720px;margin:auto;padding:12px;line-height:1.6}
-header{background:linear-gradient(#0d4f9e,#2b8ae2 65%,#f3a95b);color:#fff;border-radius:24px 24px 8px 8px;padding:20px 16px}
-h1{margin:0;font-size:2.4rem;font-weight:900;letter-spacing:.12em}header p{margin:0}
-nav{position:sticky;top:0;z-index:1;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:8px 0}nav button{flex:none}
-#me{display:flex;flex-wrap:wrap;gap:8px}#me span{flex:1;min-width:90px;background:var(--card);border-bottom:4px solid var(--sun);border-radius:10px;padding:8px;text-align:center}
-#me b{display:block;font-size:1.3rem}#me span:first-child{flex-basis:100%}
-input,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:3px;background:var(--card);max-width:100%}
-button{cursor:pointer;background:var(--sky);border-color:var(--sky);color:#fff;font-weight:900}
-nav button:not([aria-current]){background:var(--card);color:var(--ink);border-color:var(--line)}
-:focus-visible{outline:3px solid var(--sun)}textarea{width:100%;height:7em}
-form,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
-form{display:flex;flex-wrap:wrap}form input{flex:1;min-width:130px}
-pre{overflow:auto;background:var(--bg);padding:8px;border-radius:8px}p{overflow-wrap:anywhere;margin:4px 0}
-#msg{position:fixed;left:12px;right:12px;bottom:12px;max-width:696px;margin:auto;background:#14243a;color:#fff;border-left:6px solid var(--sun);border-radius:10px;padding:12px}#msg:empty{opacity:0;pointer-events:none}
-#list{padding-bottom:70px}
-
-/* OS風テーマ */
-body{font-family:var(--font);padding-bottom:110px}
-header{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin-bottom:8px}
-h1{font-size:var(--h1);letter-spacing:0;flex:1}header select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px}
-nav{position:fixed;top:auto;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{display:flex;flex-direction:column;align-items:center;min-width:68px;font-size:.75rem;font-weight:500}
-nav button::before{content:attr(data-icon);font-size:1.5rem}
-nav button:not([aria-current]){background:none;border-color:transparent}
-button,input,textarea{border-radius:var(--br)}form,.card,#me span{border-radius:var(--r)}
-#msg{bottom:100px;z-index:2}#list{padding-bottom:0}
-:root{--font:'Segoe UI',system-ui,sans-serif;--r:8px;--br:4px;--h1:1.1rem}
-[data-os=mac]{--font:-apple-system,'Hiragino Sans',sans-serif;--r:12px;--br:7px}
-[data-os=mac] nav{left:8px;right:8px;bottom:8px;border:1px solid var(--line);border-radius:20px;max-width:720px;margin:auto}
-[data-os=ios]{--font:-apple-system,'Hiragino Sans',sans-serif;--r:16px;--br:12px;--h1:2rem}
-[data-os=ios] header{background:none;border:0}
-[data-os=ios] nav button[aria-current]{background:none;border-color:transparent;color:var(--sky)}
-[data-os=android]{--font:Roboto,'Noto Sans JP',sans-serif;--r:20px;--br:24px;--h1:1.5rem}
-[data-os=android] header{border:0;box-shadow:0 2px 6px #0004}
-[data-os=android] nav button[aria-current]{border-radius:24px}
-.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:14px;margin-top:16px}
-.apps button{background:none;border:0;color:var(--ink);padding:4px;margin:0;font-size:.8rem;font-weight:500}
-.apps button span{display:grid;place-items:center;width:62px;height:62px;margin:auto;font-size:2rem;background:linear-gradient(#8ecbff,#1565c0);border-radius:6px}
-[data-os=mac] .apps span,[data-os=ios] .apps span{border-radius:16px}[data-os=android] .apps span{border-radius:50%}
-nav{display:flex;justify-content:center}
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--ink:#16181d;--sub:#6b7280;--line:#d6d8de;--ac:#0067c0;--r:8px;--br:5px;--font:'Segoe UI','Yu Gothic UI',sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#101114;--card:#1f2126;--ink:#eceef2;--sub:#9aa1ad;--line:#363a43}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:var(--font);background:var(--bg) fixed;color:var(--ink);line-height:1.5;padding:30px 10px 100px}
+#bar{position:fixed;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;height:30px;padding:0 12px;font-size:.8rem;font-weight:700;background:var(--card)}
+#bar select{font:inherit;color:inherit;background:var(--card);border:0}
+main{max-width:720px;margin:10px auto}
+header{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px}h1{margin:0;font-size:1.05rem;flex:1}
+h2{font-size:.85rem;color:var(--sub);margin:18px 4px 6px}h3{font-size:.9rem;margin:16px 4px 4px}
+#body{padding:8px}
+input,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:var(--br);padding:9px 14px;margin:3px;background:var(--card);max-width:100%}
+button{cursor:pointer;background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}button:active{transform:scale(.95)}:focus-visible{outline:3px solid #ffb547}
+textarea{width:100%;height:7em}pre{overflow:auto;background:var(--bg);padding:8px}p{margin:4px 0;overflow-wrap:anywhere}
+details,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:6px 0}.card{padding:10px 12px}
+summary{cursor:pointer;padding:12px;font-weight:700}details form{display:flex;flex-wrap:wrap;padding:0 8px 8px}form input{flex:1;min-width:130px}
+#me{display:flex;gap:6px}#me span{flex:1;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:4px;text-align:center;font-size:.75rem;color:var(--sub)}
+#me b{display:block;font-size:1.15rem;color:var(--ink)}#me em{display:block;font-style:normal;font-weight:900;color:#16a34a;animation:flash 1s 3}#me em.down{color:#dc2626}
+.new{animation:flash 1s 3}@keyframes flash{50%{background:#ffe58a;color:#111}}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.apps button,nav button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--ink);margin:0;padding:6px 2px;font-size:.75rem;font-weight:500}
+.apps span{display:grid;place-items:center;width:56px;height:56px;font-size:1.9rem;border-radius:var(--ir,6px);background:var(--card);box-shadow:0 2px 6px #0003}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav:empty{display:none}nav button::before{content:attr(data-icon);font-size:1.4rem}nav button{min-width:58px}
+#msg{position:fixed;left:12px;right:12px;bottom:84px;z-index:9;max-width:600px;margin:auto;padding:12px;border-radius:var(--r);background:#15803d;color:#fff;font-weight:700;box-shadow:0 4px 16px #0006}#msg.err{background:#b91c1c}#msg:empty{display:none}
+.board{display:grid;max-width:420px;margin:auto;border:1px solid #765}.board button{aspect-ratio:1;margin:0;padding:0;min-width:0;border-radius:0;background:#e9c984;color:#111;border:1px solid #765;font-size:min(6vw,26px)}
+.board .p1.sg{transform:rotate(180deg)}.board .p0:not(.sg):not(.go),.board .go.p1{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.board .on{background:#ffb547}
 #close::before{content:'✕'}
-[data-os=mac] #close{order:-1;width:30px;height:30px;padding:0;border-radius:50%;background:#ff5f57;border:0;color:#600}
-[data-os=ios] #close,[data-os=android] #close{order:-1;background:none;border:0;color:var(--sky);font-size:1.4rem}
-[data-os=ios] #close::before{content:'‹'}[data-os=android] #close::before{content:'←'}
-#close[hidden]{display:none}
-.board{display:grid;max-width:420px;border:1px solid var(--line)}
-.board button{aspect-ratio:1;margin:0;padding:0;min-width:0;border-radius:0;background:#e9c984;color:#111;border:1px solid #765;font-size:min(6vw,26px)}
-.board .p1.sg{transform:rotate(180deg)}.board .p0:not(.sg){color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.board .go.p0{color:#000;text-shadow:none}.board .go.p1{color:#fff;text-shadow:0 0 2px #000}.board .on{background:var(--sun)}
-.board .p0.sg{color:#111;text-shadow:none}
+/* Windows: 壁紙+ウィンドウ+タスクバー */
+[data-os=win]{--bg:radial-gradient(circle at 70% 20%,#7cc4ff,#0a4a9c 60%,#06244f)}
+[data-os=win] main{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 40px #0007;overflow:hidden}
+[data-os=win] header{border-bottom:1px solid var(--line);padding-right:0}[data-os=win] #close{background:none;border:0;border-radius:0;color:var(--ink);margin:0;width:46px}[data-os=win] #close:hover{background:#c42b1c;color:#fff}
+[data-os=win] nav{justify-content:center;gap:4px}[data-os=win] nav button[aria-current]{border-bottom:3px solid var(--ac)}
+/* macOS: メニューバー+信号ボタン+Dock */
+[data-os=mac]{--bg:linear-gradient(160deg,#f7b267,#d9668b 45%,#4a4e9d);--r:10px;--br:7px;--ir:13px;--ac:#0a7aff;--font:-apple-system,'Hiragino Sans',sans-serif}
+[data-os=mac] main{background:var(--card);border-radius:12px;box-shadow:0 20px 50px #0008}
+[data-os=mac] header{border-bottom:1px solid var(--line);text-align:center}[data-os=mac] #close{order:-1;width:14px;height:14px;padding:0;border-radius:50%;background:#ff5f57;border:0;box-shadow:21px 0 #febc2e,42px 0 #28c840;margin-right:46px}[data-os=mac] #close::before{content:''}
+[data-os=mac] nav{left:50%;right:auto;transform:translateX(-50%);bottom:8px;gap:8px;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px #0005}
+[data-os=mac] nav button{font-size:0;min-width:44px}[data-os=mac] nav button::before{font-size:2rem}[data-os=mac] nav button[aria-current]::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--ink)}
+/* iOS: 大見出し+グループリスト+タブバー */
+[data-os=ios]{--r:14px;--br:12px;--ir:14px;--ac:#007aff;--font:-apple-system,'Hiragino Sans',sans-serif}
+[data-os=ios] #bar{background:var(--bg)}[data-os=ios] header{flex-wrap:wrap}[data-os=ios] h1{order:2;flex-basis:100%;font-size:2.1rem}
+[data-os=ios] #close{background:none;border:0;color:var(--ac);padding:0;font-weight:400}[data-os=ios] #close::before{content:'‹ ホーム'}
+[data-os=ios] details,[data-os=ios] .card{border:0}[data-os=ios] nav button[aria-current]{color:var(--ac)}
+/* Android: 色付きアプリバー+丸ボタン+ピル型ナビ */
+[data-os=android]{--bg:#f4f0fa;--r:22px;--br:24px;--ir:50%;--ac:#6750a4;--font:Roboto,'Noto Sans JP',sans-serif}
+@media(prefers-color-scheme:dark){[data-os=android]{--bg:#141218;--card:#211f26}}
+[data-os=android] #bar,[data-os=android] header{background:var(--ac);color:#fff}[data-os=android] #bar select{background:var(--ac)}
+[data-os=android] body{padding-inline:0}[data-os=android] main{margin-top:0}[data-os=android] h1{font-size:1.35rem;font-weight:500}
+[data-os=android] #close{background:none;border:0;font-size:1.5rem;order:-1;padding:0 8px}[data-os=android] #close::before{content:'←'}
+[data-os=android] details,[data-os=android] .card{border:0;box-shadow:0 1px 4px #0003}
+[data-os=android] nav button::before{padding:0 14px;border-radius:20px}[data-os=android] nav button[aria-current]::before{background:#6750a444}
 </style>
-<header><h1 id="title">HUSKY</h1><button id="close" type="button" aria-label="ホーム画面に戻る" hidden></button><select id="os" aria-label="画面のスタイル"><option value="win">Windows風</option><option value="mac">macOS風</option><option value="ios">iOS風</option><option value="android">Android風</option></select></header><nav id="nav"></nav><div id="me"></div>
-<div id="msg" role="status"></div><div id="forms"></div><div id="list"></div>
+<div id="bar"><span id="clock"></span><select id="os" aria-label="画面のスタイル"><option value="win">Windows</option><option value="mac">macOS</option><option value="ios">iOS</option><option value="android">Android</option></select></div>
+<main><header><h1 id="title">HUSKY</h1><button id="close" type="button" aria-label="ホーム画面に戻る" hidden></button></header><div id="body"><div id="me"></div>
+<div id="msg" role="status"></div><div id="forms"></div><div id="list"></div></div></main><nav id="nav"></nav>
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, text, ...kids) => { const e = document.createElement(tag); e.textContent = text ?? ''; e.append(...kids); return e; };
@@ -73,9 +74,9 @@ async function api(path, body) {
   if (!r.ok) { const e = new Error(d.error); e.status = r.status; throw e; }
   return d;
 }
-const fail = e => e.status === 401 ? auth() : $('msg').textContent = e.message;
+const fail = e => { if (e.status === 401) return auth(); $('msg').className = 'err'; $('msg').textContent = e.message; };
 async function act(name, body) {
-  try { const d = await api('do/' + name, body); $('msg').textContent = d.msg; await refresh(); return true; }
+  try { const d = await api('do/' + name, body); $('msg').className = ''; $('msg').textContent = d.msg; await refresh(); return true; }
   catch (e) { fail(e); }
 }
 // fields: [name, label, type]
@@ -87,16 +88,18 @@ function form(label, fields, submit) {
     i.name = name; i.placeholder = ph; i.ariaLabel = ph; i.required = !ph.includes('任意'); f.append(i);
   }
   f.append(el('button', label));
+  const box = el('details'); box.append(el('summary', label), f);
   f.onsubmit = async ev => { ev.preventDefault(); if (await submit(Object.fromEntries(new FormData(f)))) f.reset(); };
-  return f;
+  return box;
 }
 function auth() {
-  me = null; $('close').hidden = true; $('forms').className = ''; $('title').textContent = 'HUSKY'; $('nav').replaceChildren(); $('me').replaceChildren(); $('list').replaceChildren(); $('msg').textContent = '';
+  me = null; money = {}; $('nav').replaceChildren(); $('close').hidden = true; $('forms').className = ''; $('title').textContent = 'HUSKY'; $('nav').replaceChildren(); $('me').replaceChildren(); $('list').replaceChildren(); $('msg').textContent = '';
   const go = path => async d => { try { await api(path, d); open('desktop'); } catch (e) { $('msg').textContent = e.message; } };
   $('forms').replaceChildren(
     el('h2', 'ログイン'), form('ログイン', [['name', 'ID・ニックネーム・メール'], ['password', 'パスワード', 'password']], go('login')),
     el('h2', '新規参加'), form('参加する', [['uid', 'ID(半角英数字)'], ['nick', 'ニックネーム'], ['password', 'パスワード(8文字以上)', 'password'], ['email', 'メール(任意)', 'email']], go('register')),
     el('h2', 'お問い合わせ'), el('p', 'ログインできない場合は、IDと返信先メールを書いてください。'), contactForm());
+  $('forms').querySelector('details').open = true;
 }
 const simple = (name, label, fields) => form(label, fields, d => act(name, d));
 const amount = [['amount', '金額', 'number']];
@@ -166,8 +169,10 @@ const pages = {
   board: ['対局', () => [el('p', '相手を空欄にすると1人で両側を指せます'), ...[['shogi', '将棋'], ['chess', 'チェス'], ['go', '囲碁（9路）']].map(([game, n]) =>
     form(n + 'を始める', [['to', '相手のIDかニックネーム（任意）']], d => act('newgame', { game, ...d })))], board],
   casino: ['カジノ', casino, () => ''],
-  desktop: ['HUSKY', () => Object.entries(pages).filter(([k]) => k !== 'desktop').map(([k, p]) => {
-    const b = btn('', () => open(k)); b.append(el('span', icons[k]), p[0]); return b; })],
+  desktop: ['HUSKY', () => [['お金', 'home history market auction company props'], ['しごと・まなび', 'jobs school'], ['まち', 'city poll people news police'], ['あそび', 'game casino board'], ['交流', 'chat dm code'], ['その他', 'contact settings']].flatMap(([name, keys]) => {
+    const grid = el('div'); grid.className = 'apps';
+    grid.append(...keys.split(' ').map(k => { const b = btn('', () => open(k)); b.append(el('span', icons[k]), pages[k][0]); return b; }));
+    return [el('h2', name), grid]; })],
   home: ['お財布', () => [btn('働く(1時間に1回)', () => act('work', {})), btn('ログインボーナス', () => act('bonus', {})),
     simple('transfer', '送金', [['to', '相手のIDかニックネーム'], ...amount]),
     el('h3', '銀行(預金は1日1%、借入は利息10%)'),
@@ -223,32 +228,43 @@ const pages = {
       btn(`${n}（${p}）`, () => confirm(`称号「${n}」を${p}で買いますか？`) && act('title', { i })))],
     r => el('div', '', el('b', `${r.title ? '【' + r.title + '】' : ''}${r.nick}`), el('p', `@${r.uid}　${r.bio}`),
       r.mine ? '' : ask('送金する', 'transfer', r.uid, 'amount', '金額'))],
-  settings: ['設定', () => [el('h3', 'パスワード変更'), simple('password', '変更', [['old', '今のパスワード', 'password'], ['password', '新しいパスワード', 'password']]),
+  settings: ['設定', () => [btn('ログアウト', () => api('logout', {}).then(auth, fail)), el('h3', 'パスワード変更'), simple('password', '変更', [['old', '今のパスワード', 'password'], ['password', '新しいパスワード', 'password']]),
     ...(me?.admin ? [el('h3', '管理者'), simple('news', 'お知らせを出す', [['body', '本文']]),
       simple('ban', '停止/解除', [['name', 'IDかニックネーム']]),
       simple('reset', 'パスワード再設定', [['name', 'IDかニックネーム'], ['password', '仮パスワード', 'password']])] : [])]],
 };
+let shown = null, money = {};
 async function refresh() {
   const at = tab, d = await api('view/' + (at === 'desktop' ? 'settings' : at) + '?room=' + encodeURIComponent(room));
   if (at !== tab) return;
   me = d.me;
-  $('me').replaceChildren(el('span', `${me.title ? '【' + me.title + '】' : ''}${me.nick}（@${me.uid}）`),
-    ...[['所持金', me.money], ['預金', me.savings], ['借金', me.debt]].map(([k, v]) => el('span', k, el('b', v.toLocaleString()))));
-  $('list').replaceChildren(...d.rows.map(r => { const e = pages[at][2](r); e.className = 'card'; return e; }));
+  const sig = JSON.stringify([d, sel]);
+  if (shown?.sig === sig) return; // 変化がなければ描き直さない
+  $('me').replaceChildren(...[['money', '所持金'], ['savings', '預金'], ['debt', '借金']].map(([key, name]) => {
+    const tile = el('span', name, el('b', me[key].toLocaleString())), diff = key in money ? me[key] - money[key] : 0;
+    if (diff) { const m = el('em', (diff > 0 ? '+' : '') + diff); if (diff < 0) m.className = 'down'; tile.append(m); }
+    money[key] = me[key]; return tile; }));
+  const rows = d.rows.map(r => JSON.stringify(r));
+  $('list').replaceChildren(...d.rows.map((r, i) => { const e = pages[at][2](r); e.className = 'card' + (shown && !shown.rows.includes(rows[i]) ? ' new' : ''); return e; }));
+  shown = { sig, rows };
 }
 async function open(name) {
-  tab = name; $('msg').textContent = ''; $('title').textContent = name === 'desktop' ? 'HUSKY' : pages[name][0]; $('list').replaceChildren();
-  const top = btn('ホーム画面', () => open('desktop')); top.dataset.icon = '🏠';
-  const out = btn('ログアウト', () => api('logout', {}).then(auth, fail)); out.dataset.icon = '🚪';
-  $('nav').replaceChildren(top, out);
+  tab = name; shown = null; $('msg').textContent = '';
+  if (location.hash.slice(1) !== name) history.pushState(null, '', '#' + name); // 戻るボタン対応 $('title').textContent = name === 'desktop' ? 'HUSKY' : pages[name][0]; $('list').replaceChildren();
+  $('nav').replaceChildren(...[['desktop', 'ホーム'], ['home', 'お財布'], ['market', 'フリマ'], ['chat', 'トーク'], ['settings', '設定']].map(([k, label]) => {
+    const b = btn(label, () => open(k)); b.dataset.icon = icons[k]; if (k === name) b.ariaCurrent = 'page'; return b; }));
   $('close').hidden = name === 'desktop';
   $('close').onclick = () => open('desktop');
-  $('forms').className = name === 'desktop' ? 'apps' : '';
+  
   $('forms').replaceChildren(...pages[name][1]());
+  const boxes = $('forms').querySelectorAll('details'); if (boxes.length === 1 || name === 'chat') boxes[boxes.length - 1].open = true;
   await refresh().catch(fail);
 }
 let timer;
 new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(() => { if ($('msg').textContent) $('msg').textContent = ''; }, 4000); }).observe($('msg'), { childList: true });
+onpopstate = () => { const k = location.hash.slice(1); if (me) open(Object.hasOwn(pages, k) ? k : 'desktop'); };
+const tick = () => $('clock').textContent = 'HUSKY　' + new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+tick(); setInterval(tick, 10000);
 setInterval(() => me && ['chat', 'dm', 'board'].includes(tab) && refresh().catch(fail), 5000);
 open('desktop');
 </script></html>
