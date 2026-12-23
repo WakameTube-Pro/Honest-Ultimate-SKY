@@ -1,18 +1,72 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HUSKY - Honest Ultimate SKY</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:640px;margin:auto;padding:12px}
-h1{color:#2b8ae2;margin:0}input,textarea,select,button{font:inherit;padding:8px;margin:2px;max-width:95%}
-textarea{width:95%;height:6em}.card,form{border:1px solid #8886;border-radius:8px;padding:8px;margin:8px 0}
-pre{overflow:auto;background:#8882;padding:8px}p{overflow-wrap:anywhere}#msg{min-height:1.5em;font-weight:bold}
+:root{color-scheme:light dark;--bg:#eef5fc;--card:#fff;--ink:#14243a;--line:#c9dcf0;--sky:#1565c0;--sun:#ffb547}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1b2d;--card:#182942;--ink:#e8f1fc;--line:#2c4364;--sky:#3b82d6}}
+*{box-sizing:border-box}body{font-family:'Zen Maru Gothic',system-ui,sans-serif;background:var(--bg);color:var(--ink);max-width:720px;margin:auto;padding:12px;line-height:1.6}
+header{background:linear-gradient(#0d4f9e,#2b8ae2 65%,#f3a95b);color:#fff;border-radius:24px 24px 8px 8px;padding:20px 16px}
+h1{margin:0;font-size:2.4rem;font-weight:900;letter-spacing:.12em}header p{margin:0}
+nav{position:sticky;top:0;z-index:1;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:8px 0}nav button{flex:none}
+#me{display:flex;flex-wrap:wrap;gap:8px}#me span{flex:1;min-width:90px;background:var(--card);border-bottom:4px solid var(--sun);border-radius:10px;padding:8px;text-align:center}
+#me b{display:block;font-size:1.3rem}#me span:first-child{flex-basis:100%}
+input,textarea,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:3px;background:var(--card);max-width:100%}
+button{cursor:pointer;background:var(--sky);border-color:var(--sky);color:#fff;font-weight:900}
+nav button:not([aria-current]){background:var(--card);color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:3px solid var(--sun)}textarea{width:100%;height:7em}
+form,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
+form{display:flex;flex-wrap:wrap}form input{flex:1;min-width:130px}
+pre{overflow:auto;background:var(--bg);padding:8px;border-radius:8px}p{overflow-wrap:anywhere;margin:4px 0}
+#msg{position:fixed;left:12px;right:12px;bottom:12px;max-width:696px;margin:auto;background:#14243a;color:#fff;border-left:6px solid var(--sun);border-radius:10px;padding:12px}#msg:empty{opacity:0;pointer-events:none}
+#list{padding-bottom:70px}
+
+/* OS風テーマ */
+body{font-family:var(--font);padding-bottom:110px}
+header{display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;margin-bottom:8px}
+h1{font-size:var(--h1);letter-spacing:0;flex:1}header select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px}
+nav{position:fixed;top:auto;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{display:flex;flex-direction:column;align-items:center;min-width:68px;font-size:.75rem;font-weight:500}
+nav button::before{content:attr(data-icon);font-size:1.5rem}
+nav button:not([aria-current]){background:none;border-color:transparent}
+button,input,textarea{border-radius:var(--br)}form,.card,#me span{border-radius:var(--r)}
+#msg{bottom:100px;z-index:2}#list{padding-bottom:0}
+:root{--font:'Segoe UI',system-ui,sans-serif;--r:8px;--br:4px;--h1:1.1rem}
+[data-os=mac]{--font:-apple-system,'Hiragino Sans',sans-serif;--r:12px;--br:7px}
+[data-os=mac] nav{left:8px;right:8px;bottom:8px;border:1px solid var(--line);border-radius:20px;max-width:720px;margin:auto}
+[data-os=ios]{--font:-apple-system,'Hiragino Sans',sans-serif;--r:16px;--br:12px;--h1:2rem}
+[data-os=ios] header{background:none;border:0}
+[data-os=ios] nav button[aria-current]{background:none;border-color:transparent;color:var(--sky)}
+[data-os=android]{--font:Roboto,'Noto Sans JP',sans-serif;--r:20px;--br:24px;--h1:1.5rem}
+[data-os=android] header{border:0;box-shadow:0 2px 6px #0004}
+[data-os=android] nav button[aria-current]{border-radius:24px}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:14px;margin-top:16px}
+.apps button{background:none;border:0;color:var(--ink);padding:4px;margin:0;font-size:.8rem;font-weight:500}
+.apps button span{display:grid;place-items:center;width:62px;height:62px;margin:auto;font-size:2rem;background:linear-gradient(#8ecbff,#1565c0);border-radius:6px}
+[data-os=mac] .apps span,[data-os=ios] .apps span{border-radius:16px}[data-os=android] .apps span{border-radius:50%}
+nav{display:flex;justify-content:center}
+#close::before{content:'✕'}
+[data-os=mac] #close{order:-1;width:30px;height:30px;padding:0;border-radius:50%;background:#ff5f57;border:0;color:#600}
+[data-os=ios] #close,[data-os=android] #close{order:-1;background:none;border:0;color:var(--sky);font-size:1.4rem}
+[data-os=ios] #close::before{content:'‹'}[data-os=android] #close::before{content:'←'}
+#close[hidden]{display:none}
+.board{display:grid;max-width:420px;border:1px solid var(--line)}
+.board button{aspect-ratio:1;margin:0;padding:0;min-width:0;border-radius:0;background:#e9c984;color:#111;border:1px solid #765;font-size:min(6vw,26px)}
+.board .p1.sg{transform:rotate(180deg)}.board .p0:not(.sg){color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.board .go.p0{color:#000;text-shadow:none}.board .go.p1{color:#fff;text-shadow:0 0 2px #000}.board .on{background:var(--sun)}
+.board .p0.sg{color:#111;text-shadow:none}
 </style>
-<h1>HUSKY</h1><small>Honest Ultimate SKY</small><nav id="nav"></nav><div id="me"></div>
+<header><h1 id="title">HUSKY</h1><button id="close" type="button" aria-label="ホーム画面に戻る" hidden></button><select id="os" aria-label="画面のスタイル"><option value="win">Windows風</option><option value="mac">macOS風</option><option value="ios">iOS風</option><option value="android">Android風</option></select></header><nav id="nav"></nav><div id="me"></div>
 <div id="msg" role="status"></div><div id="forms"></div><div id="list"></div>
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, text, ...kids) => { const e = document.createElement(tag); e.textContent = text ?? ''; e.append(...kids); return e; };
 const btn = (text, fn) => { const b = el('button', text); b.type = 'button'; b.onclick = fn; return b; };
-let tab = 'home', me, room = '広場';
+const ua = navigator.userAgent;
+let saved; try { saved = localStorage.os; } catch {}
+const setOS = v => { document.documentElement.dataset.os = v; $('os').value = v; };
+setOS(saved || (/Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Mac/.test(ua) ? 'mac' : 'win'));
+$('os').onchange = e => { setOS(e.target.value); try { localStorage.os = e.target.value; } catch {} };
+const icons = { desktop: '🏠', home: '👛', history: '📒', market: '🛍️', company: '🏢', jobs: '📋', auction: '🔨', news: '📰', chat: '💬', dm: '✉️', code: '💻', game: '🎮', settings: '⚙️', props: '🏘️', school: '🎓', board: '♟️', contact: '📮', casino: '🎰', city: '🏛️', poll: '🗳️', police: '👮', people: '👥' };
+let tab = 'desktop', me, room = '広場';
 async function api(path, body) {
   const r = await fetch('/api/' + path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const d = await r.json();
@@ -37,37 +91,93 @@ function form(label, fields, submit) {
   return f;
 }
 function auth() {
-  me = null; $('nav').replaceChildren(); $('me').replaceChildren(); $('list').replaceChildren(); $('msg').textContent = '';
-  const go = path => async d => { try { await api(path, d); open('home'); } catch (e) { $('msg').textContent = e.message; } };
+  me = null; $('close').hidden = true; $('forms').className = ''; $('title').textContent = 'HUSKY'; $('nav').replaceChildren(); $('me').replaceChildren(); $('list').replaceChildren(); $('msg').textContent = '';
+  const go = path => async d => { try { await api(path, d); open('desktop'); } catch (e) { $('msg').textContent = e.message; } };
   $('forms').replaceChildren(
     el('h2', 'ログイン'), form('ログイン', [['name', 'ID・ニックネーム・メール'], ['password', 'パスワード', 'password']], go('login')),
-    el('h2', '新規参加'), form('参加する', [['uid', 'ID(半角英数字)'], ['nick', 'ニックネーム'], ['password', 'パスワード(8文字以上)', 'password'], ['email', 'メール(任意)', 'email']], go('register')));
+    el('h2', '新規参加'), form('参加する', [['uid', 'ID(半角英数字)'], ['nick', 'ニックネーム'], ['password', 'パスワード(8文字以上)', 'password'], ['email', 'メール(任意)', 'email']], go('register')),
+    el('h2', 'お問い合わせ'), el('p', 'ログインできない場合は、IDと返信先メールを書いてください。'), contactForm());
 }
 const simple = (name, label, fields) => form(label, fields, d => act(name, d));
 const amount = [['amount', '金額', 'number']];
-const ask = (label, name, id, key, q) => btn(label, () => { const v = prompt(q); if (v) act(name, { id, [key]: v }); });
+const ask = (label, name, id, key, q) => btn(label, () => { const v = prompt(q); if (v) act(name, { id, to: id, [key]: v }); });
 const del = (type, r) => r.mine || me.admin ? btn('削除', () => confirm('削除しますか？') && act('remove', { type, id: r.id })) : '';
-const names = { work: '仕事', bonus: 'ボーナス', transfer: '送金', deposit: '預金', withdraw: '引き出し', borrow: '借入', repay: '返済', buy: '売買', found: '起業', invest: '出資', salary: '給料', buyshare: '株購入', sellshare: '株売却', postjob: '依頼', approve: '依頼報酬', canceljob: '依頼取消', janken: 'じゃんけん', slot: 'スロット', dice: '丁半', bid: '入札', settle: '精算', ticket: '宝くじ' };
+const names = { work: '仕事', bonus: 'ボーナス', transfer: '送金', deposit: '預金', withdraw: '引き出し', borrow: '借入', repay: '返済', buy: '売買', found: '起業', invest: '出資', salary: '給料', buyshare: '株購入', sellshare: '株売却', postjob: '依頼', approve: '依頼報酬', canceljob: '依頼取消', janken: 'じゃんけん', slot: 'スロット', dice: '丁半', scrap: '売却', buyprop: '不動産購入', collect: '家賃', title: '称号', study: '学費', roulette: 'ルーレット', race: '競馬', chinchiro: 'チンチロ', deal: 'ブラックジャック', hit: 'ブラックジャック', stand: 'ブラックジャック', donate: '募金', subsidy: '給付金', bid: '入札', settle: '精算', ticket: '宝くじ' };
 function game() {
   const bet = el('input'); bet.type = 'number'; bet.value = 10; bet.ariaLabel = '賭け金';
   const play = (label, name, extra) => btn(label, () => act(name, { bet: bet.value, ...extra }));
-  return [el('p', '賭け金（100まで）'), bet,
+  return [el('p', '賭け金（100まで。0なら賭けずに遊べる）'), bet,
+    el('h3', '釣り（5分に1回）'), btn('🎣 釣る', () => act('fish', {})),
     el('h3', 'じゃんけん'), ...['グー', 'チョキ', 'パー'].map((h, i) => play(h, 'janken', { hand: i })),
     el('h3', 'スロット（3つ揃いで10倍もうけ）'), play('回す', 'slot'),
     el('h3', '丁半'), play('丁（偶数）', 'dice', { pick: 0 }), play('半（奇数）', 'dice', { pick: 1 }),
     el('h3', '宝くじ（1枚100、日付が変わると抽選）'), simple('ticket', '買う', [['qty', '枚数（10まで）', 'number']])];
 }
+let lastBet = 10;
+function casino() {
+  const bet = el('input'); bet.type = 'number'; bet.value = lastBet; bet.ariaLabel = '賭け金';
+  const num = el('input'); num.type = 'number'; num.placeholder = '数字 0〜36'; num.ariaLabel = num.placeholder;
+  const play = (label, name, extra = () => ({})) => btn(label, async () => {
+    lastBet = bet.value;
+    try { const d = await api('do/' + name, { bet: bet.value, ...extra() }); await open('casino'); $('msg').textContent = d.msg; } catch (e) { fail(e); }
+  });
+  const face = n => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[n] || n;
+  const sym = n => '♠♥♦♣'[Math.floor(n / 13)] + face(n % 13 + 1);
+  const checks = (me.pk?.hand || []).map(n => { const i = el('input'); i.type = 'checkbox'; return el('label', sym(n), i); });
+  const poker = [el('h3', 'ポーカー（残す札にチェック）'), ...(me.pk ? [...checks, play('交換する', 'pdraw', () => ({ hold: checks.flatMap((l, i) => l.querySelector('input').checked ? [i] : []) }))] : [play('配る', 'pdeal')]),
+    el('h3', 'ハイ＆ロー'), ...(me.hl ? [el('p', `今の札: ${me.hl.card}（1〜13）`), play('ハイ', 'hlguess', () => ({ high: true })), play('ロー', 'hlguess', () => ({ high: false }))] : [play('札をめくる', 'hlstart')])];
+  return [...poker, el('p', 'ゲーム内通貨のみ。賭け金は100まで（0なら賭けずに遊べる）'), bet,
+    el('h3', 'ブラックジャック'),
+    ...(me.bj ? [el('p', `あなた: ${me.bj.hand.map(face).join(' ')} / 親の見えている札: ${face(me.bj.up)}`), play('ヒット', 'hit'), play('スタンド', 'stand')] : [play('カードを配る', 'deal')]),
+    el('h3', 'ルーレット（赤黒2倍、数字36倍）'), play('赤', 'roulette', () => ({ pick: 'red' })), play('黒', 'roulette', () => ({ pick: 'black' })), num, play('数字に賭ける', 'roulette', () => ({ pick: num.value })),
+    el('h3', '競馬'), ...[2.2, 3.5, 5, 7.5, 18].map((m, horse) => play(`${horse + 1}番（${m}倍）`, 'race', () => ({ horse }))),
+    el('h3', 'チンチロ'), play('サイコロを振る', 'chinchiro')];
+}
+let sel = {}, wantPro = false;
+function board(g) {
+  const s = g.state, go = g.game === 'go', box = el('div', '', el('b', `${{ shogi: '将棋', chess: 'チェス', go: '囲碁' }[g.game]}　${g.an} 対 ${g.wn}`),
+    el('p', s.win === null ? `${s.turn ? g.wn + '（後手）' : g.an + '（先手）'}の番${s.check ? '　王手！' : ''}` : `${s.win === 'draw' ? '引き分け' : (s.win ? g.wn : g.an) + 'の勝ち'}（${s.note || ''}）`));
+  const grid = el('div'); grid.className = 'board'; grid.style.gridTemplateColumns = `repeat(${s.n},1fr)`;
+  const promo = el('input'); promo.type = 'checkbox'; promo.checked = wantPro; promo.onchange = () => wantPro = promo.checked;
+  const send = async m => { sel = {}; await act('move', { id: g.id, promote: promo.checked, ...m }); };
+  s.b.forEach((p, i) => {
+    const c = btn(p.slice(1), () => {
+      if (go) return send({ to: i });
+      if (p.startsWith(String(s.turn))) { sel = { id: g.id, from: i }; refresh(); }
+      else if (sel.id === g.id) send({ ...sel, id: g.id, to: i });
+    });
+    c.className = (p ? 'p' + p[0] + ' ' : '') + (sel.id === g.id && sel.from === i ? 'on' : '') + (go ? ' go' : g.game === 'shogi' ? ' sg' : '');
+    c.ariaLabel = `${Math.floor(i / s.n) + 1}段${i % s.n + 1}列 ${p ? (p[0] === '0' ? '先手' : '後手') + p[1] : '空き'}`;
+    grid.append(c);
+  });
+  box.append(grid);
+  if (g.game === 'shogi') box.append(el('label', '成る', promo), ...s.hand.flatMap((h, side) => [el('p', `${side ? '後手' : '先手'}の持ち駒`, ...h.map(p => btn(p, () => { if (side === s.turn) { sel = { id: g.id, drop: p }; refresh(); } })))]));
+  if (go) box.append(el('p', `取った石 先手${s.hand[0].length} / 後手${s.hand[1].length}`), btn('パス', () => send({ pass: true })));
+  box.append(btn('対局を終了', () => confirm('終了しますか？') && act('endgame', { id: g.id })));
+  return box;
+}
+const contactForm = () => form('送信する', [['subject', '件名'], ['body', 'お問い合わせ内容', 'area'], ['email', '返信先メール（任意）', 'email']], async d => {
+  try { const r = await api('contact', d); $('msg').textContent = r.msg; if (me) await refresh(); return true; } catch (e) { $('msg').textContent = e.message; }
+});
 const pages = {
-  home: ['ホーム', () => [btn('働く(1時間に1回)', () => act('work', {})), btn('ログインボーナス', () => act('bonus', {})),
+  contact: ['お問い合わせ', () => [el('p', '不具合、要望、困りごとを管理者に送れます。返信はこの画面に表示されます。'), contactForm()],
+    r => el('div', '', el('b', r.subject), el('p', `${r.at}　${r.uid ? '@' + r.uid : '未ログイン'}${r.email ? '　' + r.email : ''}`), el('p', r.body),
+      el('p', r.reply ? `返信: ${r.reply}` : '返信待ち'), me.admin ? ask('返信する', 'answerinq', r.id, 'reply', '返信内容') : '')],
+  board: ['対局', () => [el('p', '相手を空欄にすると1人で両側を指せます'), ...[['shogi', '将棋'], ['chess', 'チェス'], ['go', '囲碁（9路）']].map(([game, n]) =>
+    form(n + 'を始める', [['to', '相手のIDかニックネーム（任意）']], d => act('newgame', { game, ...d })))], board],
+  casino: ['カジノ', casino, () => ''],
+  desktop: ['HUSKY', () => Object.entries(pages).filter(([k]) => k !== 'desktop').map(([k, p]) => {
+    const b = btn('', () => open(k)); b.append(el('span', icons[k]), p[0]); return b; })],
+  home: ['お財布', () => [btn('働く(1時間に1回)', () => act('work', {})), btn('ログインボーナス', () => act('bonus', {})),
     simple('transfer', '送金', [['to', '相手のIDかニックネーム'], ...amount]),
     el('h3', '銀行(預金は1日1%、借入は利息10%)'),
     simple('deposit', '預ける', amount), simple('withdraw', '引き出す', amount),
     simple('borrow', '借りる', amount), simple('repay', '返す', amount), el('h3', '長者番付')],
-    r => el('p', `${r.nick}：${r.total}`)],
+    r => el('p', `${r.title ? '【' + r.title + '】' : ''}${r.nick}：${r.total}`)],
   history: ['通帳', () => [], r => el('p', `${r.at}　${names[r.action] || ''}　${r.diff > 0 ? '+' : ''}${r.diff}`)],
   market: ['フリマ', () => [simple('sell', '出品', [['title', '商品名'], ['body', '説明'], ['price', '価格', 'number']])],
     r => el('div', '', el('b', `${r.title}　${r.price}`), el('p', `${r.body}（出品者: ${r.nick}）`),
-      r.owned ? el('span', '持ち物 ', ask('再出品', 'relist', r.id, 'price', '販売価格'))
+      r.owned ? el('span', '持ち物 ', ask('再出品', 'relist', r.id, 'price', '販売価格'), ask('贈る', 'gift', r.id, 'to', '相手のIDかニックネーム'), r.value ? btn(`${r.value}で換金`, () => act('scrap', { id: r.id })) : '')
       : r.mine ? '' : btn('購入', () => confirm(`${r.price}で購入しますか？`) && act('buy', { id: r.id })), r.owned ? '' : del('item', r))],
   company: ['会社・株', () => [simple('found', '起業(1000)', [['name', '会社名']]), simple('invest', '所属会社に出資', amount), btn('退社', () => act('leave', {}))],
     r => el('div', '', el('b', r.name), el('p', `社長: ${r.nick} / 社員: ${r.members} / 資金: ${r.money}${me.company === r.id ? '（所属中）' : ''}`),
@@ -92,25 +202,53 @@ const pages = {
   code: ['コード', () => [simple('code', '共有', [['title', 'タイトル'], ['body', 'コード', 'area']])],
     r => el('div', '', el('b', `${r.title}（${r.nick}）`), el('pre', r.body), btn('コピー', () => navigator.clipboard.writeText(r.body)), del('code', r))],
   game: ['ゲーム', game],
+  props: ['不動産', () => [...[['屋台', 1000, 5], ['カフェ', 5000, 30], ['ビル', 20000, 140]].map(([n, p, y], kind) =>
+      btn(`${n}を買う（${p} / 毎時+${y}）`, () => confirm(`${n}を${p}で買いますか？`) && act('buyprop', { kind }))),
+    btn('💰 家賃を回収（最大24時間分）', () => act('collect', {})), el('h3', '持っている物件')],
+    r => el('p', `${['屋台', 'カフェ', 'ビル'][r.kind]} × ${r.n}`)],
+  school: ['学校', () => [el('p', `資格レベル ${me.edu} / 5（1レベルごとに給料+30）`),
+    btn(me.edu < 5 ? `勉強する（学費 ${500 * (me.edu + 1)}）` : '卒業済み', () => act('study', {}).then(ok => ok && open('school')))], () => ''],
+  city: ['市役所', () => [simple('donate', '募金する', amount), el('h3', '市長の仕事（得票1位の人）'),
+    simple('settax', '税率を変える', [['rate', '税率（0〜20%）', 'number']]),
+    simple('subsidy', '給付する（1日1回、500まで）', [['to', '相手のIDかニックネーム'], ...amount]),
+    el('h3', '市長選挙（1人1票、いつでも変更可）')],
+    r => el('div', '', el('b', `${r.nick}　${r.votes}票`), el('p', `税率 ${r.rate}% / 国庫 ${r.treasury}`), btn('投票', () => act('vote', { id: r.uid })))],
+  poll: ['住民投票', () => [simple('poll', '議題を出す', [['title', '議題']])],
+    r => el('div', '', el('b', r.title), el('p', `提案: ${r.nick} / 賛成 ${r.yes}・反対 ${r.no}${r.my === null ? '' : r.my ? '（賛成に投票）' : '（反対に投票）'}`),
+      btn('賛成', () => act('answer', { id: r.id, yes: true })), btn('反対', () => act('answer', { id: r.id, yes: false })))],
+  police: ['交番', () => [el('p', '困ったことを管理者に通報できます。'), simple('report', '通報する', [['body', '内容', 'area']])],
+    r => el('p', `${r.at}　${r.nick}: ${r.body}`)],
+  people: ['住民', () => [simple('profile', 'ひとことを更新', [['bio', 'ひとこと']]), el('h3', '称号ショップ'),
+    ...[['見習い商人', 500], ['実業家', 3000], ['大富豪', 10000], ['空の王', 50000]].map(([n, p], i) =>
+      btn(`${n}（${p}）`, () => confirm(`称号「${n}」を${p}で買いますか？`) && act('title', { i })))],
+    r => el('div', '', el('b', `${r.title ? '【' + r.title + '】' : ''}${r.nick}`), el('p', `@${r.uid}　${r.bio}`),
+      r.mine ? '' : ask('送金する', 'transfer', r.uid, 'amount', '金額'))],
   settings: ['設定', () => [el('h3', 'パスワード変更'), simple('password', '変更', [['old', '今のパスワード', 'password'], ['password', '新しいパスワード', 'password']]),
     ...(me?.admin ? [el('h3', '管理者'), simple('news', 'お知らせを出す', [['body', '本文']]),
       simple('ban', '停止/解除', [['name', 'IDかニックネーム']]),
       simple('reset', 'パスワード再設定', [['name', 'IDかニックネーム'], ['password', '仮パスワード', 'password']])] : [])]],
 };
 async function refresh() {
-  const at = tab, d = await api('view/' + at + '?room=' + encodeURIComponent(room));
+  const at = tab, d = await api('view/' + (at === 'desktop' ? 'settings' : at) + '?room=' + encodeURIComponent(room));
   if (at !== tab) return;
   me = d.me;
-  $('me').textContent = `${me.nick}(@${me.uid})　所持金 ${me.money} / 預金 ${me.savings} / 借金 ${me.debt}`;
+  $('me').replaceChildren(el('span', `${me.title ? '【' + me.title + '】' : ''}${me.nick}（@${me.uid}）`),
+    ...[['所持金', me.money], ['預金', me.savings], ['借金', me.debt]].map(([k, v]) => el('span', k, el('b', v.toLocaleString()))));
   $('list').replaceChildren(...d.rows.map(r => { const e = pages[at][2](r); e.className = 'card'; return e; }));
 }
 async function open(name) {
-  tab = name; $('msg').textContent = ''; $('list').replaceChildren();
-  $('nav').replaceChildren(...Object.entries(pages).map(([k, p]) => btn(p[0], () => open(k))),
-    btn('ログアウト', () => api('logout', {}).then(auth, fail)));
+  tab = name; $('msg').textContent = ''; $('title').textContent = name === 'desktop' ? 'HUSKY' : pages[name][0]; $('list').replaceChildren();
+  const top = btn('ホーム画面', () => open('desktop')); top.dataset.icon = '🏠';
+  const out = btn('ログアウト', () => api('logout', {}).then(auth, fail)); out.dataset.icon = '🚪';
+  $('nav').replaceChildren(top, out);
+  $('close').hidden = name === 'desktop';
+  $('close').onclick = () => open('desktop');
+  $('forms').className = name === 'desktop' ? 'apps' : '';
   $('forms').replaceChildren(...pages[name][1]());
   await refresh().catch(fail);
 }
-setInterval(() => me && ['chat', 'dm'].includes(tab) && refresh().catch(fail), 5000);
-open('home');
+let timer;
+new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(() => { if ($('msg').textContent) $('msg').textContent = ''; }, 4000); }).observe($('msg'), { childList: true });
+setInterval(() => me && ['chat', 'dm', 'board'].includes(tab) && refresh().catch(fail), 5000);
+open('desktop');
 </script></html>
