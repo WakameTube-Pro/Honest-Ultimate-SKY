@@ -1,5 +1,5 @@
 import express from 'express';
-import { Bad, must, setup, play } from './rules.js';
+import { Bad, must, setup, play, aiMove, aiLevel } from './rules.js';
 import pg from 'pg';
 import { randomBytes, scrypt, createHash, timingSafeEqual, randomInt } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -54,6 +54,30 @@ alter table users add column if not exists pk jsonb;
 alter table users add column if not exists hl jsonb;
 create table if not exists boards(id serial primary key, game text not null, black text not null, white text not null, state jsonb not null);
 create table if not exists inquiries(id serial primary key, uid text, email text, subject text not null, body text not null, reply text, at timestamptz default now());
+alter table boards alter column white drop not null;
+alter table boards add column if not exists stake int not null default 0;
+alter table boards add column if not exists invite text;
+alter table users add column if not exists ai_day date;
+alter table users add column if not exists ai_count int not null default 0;
+alter table users add column if not exists bet_day date;
+alter table users add column if not exists bet_count int not null default 0;
+create table if not exists goods(id int primary key, name text not null, base int not null, price float8 not null, updated timestamptz not null default now());
+insert into goods(id,name,base,price) values(0,'小麦',20,20),(1,'野菜',50,50),(2,'鉄',120,120),(3,'金',800,800) on conflict do nothing;
+create table if not exists stock(uid text, good int, qty int not null check(qty>=0), primary key(uid,good));
+create table if not exists farms(uid text, good int, ready timestamptz not null, primary key(uid,good));
+create table if not exists loans(id serial primary key, lender text not null, borrower text, amount int not null, owed int not null, days int not null, due timestamptz);
+create table if not exists funds(id serial primary key, uid text not null, title text not null, goal int not null, raised int not null default 0, ends timestamptz not null, done boolean not null default false);
+create table if not exists pledges(fund int, uid text, amount int not null);
+create table if not exists claims(uid text, day date, mission int, primary key(uid,day,mission));
+alter table companies add column if not exists bank boolean not null default false;
+alter table companies add column if not exists drate int not null default 1;
+alter table companies add column if not exists lrate int not null default 10;
+create table if not exists bankdep(company int, uid text, amount bigint not null check(amount>=0), at timestamptz not null default now(), primary key(company,uid));
+create table if not exists bankloan(company int, uid text, principal int not null, owed int not null, due timestamptz not null, primary key(company,uid));
+alter table companies add column if not exists sectors text[] not null default '{}';
+create table if not exists products(id serial primary key, company int not null, name text not null, body text not null, price int not null, stock int not null check(stock>=0), sector text not null);
+create table if not exists ads(id serial primary key, uid text not null, body text not null, until timestamptz not null);
+create table if not exists cards(owner text, giver text, at timestamptz not null default now(), primary key(owner,giver));
 create table if not exists props(id serial primary key, uid text not null, kind int not null, at timestamptz not null default now());
 `);
 
@@ -81,7 +105,9 @@ const give = (c, uid, amount) => c.query('update users set money=money+$1 where 
 async function stock(c, id) {
   const r = (await c.query('select money,(select coalesce(sum(qty),0) from shares where company=$1) as total from companies where id=$1', [id])).rows[0];
   must(r, '会社がありません');
-  return { money: r.money, total: Number(r.total) };
+  const dep = await deposits(c, id);
+  const lent = Number((await c.query('select coalesce(sum(principal),0) as n from bankloan where company=$1', [id])).rows[0].n);
+  return { money: Math.max(0, r.money + lent - dep), free: r.money - dep, total: Number(r.total) };
 }
 
 const post = (c, body) => c.query('insert into news(body) values($1)', [body]);
@@ -93,6 +119,27 @@ const taxed = async (c, uid, amount) => {
 // 締切済みのオークションと宝くじは、次のアクセス時にまとめて精算する
 async function settle(c) {
   await c.query(`select set_config('husky.action','settle',true)`);
+  // 相場は1時間ごとに基準値へ少し戻りつつ上下する
+  await c.query(`update goods set price=greatest(1,(price*0.7+base*0.3)*(0.85+random()*0.3)), updated=now() where updated<now()-interval '1 hour'`);
+  // 期限を過ぎた借金は、持っている分から自動で回収
+  for (const l of (await c.query('select l.*,u.money from loans l join users u on u.uid=l.borrower where l.due<=now()')).rows) {
+    const got = Math.min(l.owed, (await c.query('select money from users where uid=$1', [l.borrower])).rows[0].money);
+    if (!got) continue;
+    await pay(c, l.borrower, got); await give(c, l.lender, got);
+    await c.query(got === l.owed ? 'delete from loans where id=$1' : 'update loans set owed=owed-$2 where id=$1', got === l.owed ? [l.id] : [l.id, got]);
+  }
+  await c.query(`update bankdep d set amount=d.amount+floor(d.amount*co.drate/100.0*floor(extract(epoch from now()-d.at)/86400))::bigint,
+    at=d.at+floor(extract(epoch from now()-d.at)/86400)*interval '1 day' from companies co where co.id=d.company and now()-d.at>=interval '24 hours'`);
+  for (const l of (await c.query('select * from bankloan where due<=now()')).rows) {
+    const got = Math.min(l.owed, (await c.query('select money from users where uid=$1', [l.uid])).rows[0].money);
+    if (got) await repayBank(c, l, got);
+  }
+  for (const f of (await c.query('update funds set done=true where not done and ends<=now() returning *')).rows) {
+    const ok = f.raised >= f.goal;
+    if (ok) await give(c, f.uid, f.raised);
+    else for (const p of (await c.query('select uid,amount from pledges where fund=$1', [f.id])).rows) await give(c, p.uid, p.amount);
+    await post(c, `クラウドファンディング「${f.title}」は${ok ? '達成しました' : '未達成で返金されました'}`);
+  }
   for (const a of (await c.query('update auctions set done=true where not done and ends<=now() returning *')).rows) {
     if (!a.bidder) continue;
     await taxed(c, a.seller, a.price);
@@ -119,9 +166,20 @@ const FISH = [['長ぐつ', 1], ['アジ', 40], ['タイ', 120], ['マグロ', 4
 const PROPS = [[1000, 5], [5000, 30], [20000, 140]]; // [価格, 1時間の収入]
 const TITLES = [['見習い商人', 500], ['実業家', 3000], ['大富豪', 10000], ['空の王', 50000]];
 
-const stake = v => (v === 0 || v === '0' ? 0 : num(v, 100));
+// 賭け(1φ以上)は全ゲーム合計で1日20回まで。0φは何回でも
+async function countBet(c, uid) {
+  const r = await c.query(`update users set bet_count=case when bet_day=(now() at time zone 'Asia/Tokyo')::date then bet_count+1 else 1 end,
+    bet_day=(now() at time zone 'Asia/Tokyo')::date where uid=$1 and (bet_day is distinct from (now() at time zone 'Asia/Tokyo')::date or bet_count<20)`, [uid]);
+  must(r.rowCount, '賭けは1日20回までです(0φなら何回でも遊べます)');
+}
+async function stake(c, me, v) {
+  if (v === 0 || v === '0') return 0;
+  const n = num(v, 100000);
+  await countBet(c, me.uid);
+  return n;
+}
 // 賭け金は先に引き、当たりだけ払い戻す
-async function wager(c, me, b) { const bet = stake(b.bet); await pay(c, me.uid, bet); return bet; }
+async function wager(c, me, b) { const bet = await stake(c, me, b.bet); await pay(c, me.uid, bet); return bet; }
 const card = () => randomInt(1, 14);
 const total = h => { const t = h.reduce((s, n) => s + Math.min(n, 10), 0); return h.includes(1) && t <= 11 ? t + 10 : t; };
 const show = h => h.map(n => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[n] || n)).join(' ');
@@ -148,22 +206,239 @@ function poker(h) {
   if (Object.keys(cnt).some(k => cnt[k] === 2 && (k == 1 || k >= 11))) return ['Jacks以上のペア', 1];
   return ['役なし', 0];
 }
+async function payout(c, g) {
+  if (!g.stake) return;
+  if (g.state.win === 'draw') { await give(c, g.black, g.stake); if (g.white !== 'AI') await give(c, g.white, g.stake); return; }
+  const winner = [g.black, g.white][g.state.win];
+  if (winner !== 'AI') await give(c, winner, g.stake * 2);
+}
+
+const CROPS = [[60, 10, 5], [300, 60, 10], [900, 180, 12], [3000, 720, 6]]; // [費用, 分, 収穫数]
+// 1個買うごとに1%値上がり、売るごとに値下がり(往復しても得をしない)
+async function trade(c, me, b, buy) {
+  const g = (await c.query('select * from goods where id=$1', [Number(b.id) || 0])).rows[0], q = num(b.qty, 100);
+  must(g, '商品がありません');
+  let price = g.price, sum = 0;
+  for (let i = 0; i < q; i++) {
+    if (buy) { sum += Math.ceil(price); price *= 1.01; }
+    else { price = Math.max(1, price / 1.01); sum += Math.floor(price); }
+  }
+  if (buy) {
+    await pay(c, me.uid, sum);
+    await c.query('insert into stock values($1,$2,$3) on conflict(uid,good) do update set qty=stock.qty+$3', [me.uid, g.id, q]);
+  } else {
+    must((await c.query('update stock set qty=qty-$3 where uid=$1 and good=$2 and qty>=$3', [me.uid, g.id, q])).rowCount, '在庫が足りません');
+    await give(c, me.uid, sum);
+  }
+  await c.query('update goods set price=$1 where id=$2', [price, g.id]);
+  return `${g.name}${q}個を${sum}φで${buy ? '購入' : '売却'}`;
+}
+
+const deposits = async (c, id) => Number((await c.query('select coalesce(sum(amount),0) as n from bankdep where company=$1', [id])).rows[0].n);
+async function repayBank(c, l, got) {
+  await pay(c, l.uid, got);
+  await c.query('update companies set money=money+$1 where id=$2', [got, l.company]);
+  if (got === l.owed) await c.query('delete from bankloan where company=$1 and uid=$2', [l.company, l.uid]);
+  else await c.query('update bankloan set owed=owed-$3, principal=least(principal,owed-$3) where company=$1 and uid=$2', [l.company, l.uid, got]);
+}
+async function bankOf(c, id) {
+  const co = (await c.query('select * from companies where id=$1 and bank', [num(id)])).rows[0];
+  must(co, '銀行がありません');
+  return co;
+}
+async function license(c, me, id) {
+  await pay(c, me.uid, 5000);
+  await c.query('update gov set money=money+5000');
+  const r = await c.query('update companies set bank=true where id=$1 and owner=$2 and not bank', [id, me.uid]);
+  must(r.rowCount, '社長だけが、銀行でない会社に付けられます');
+}
+
+const SECTORS = ['食品', 'IT', '娯楽', '製造'];
+async function ownCompany(c, me, id) {
+  const co = (await c.query('select * from companies where id=$1 and owner=$2', [num(id), me.uid])).rows[0];
+  must(co, '社長だけができます');
+  return co;
+}
+// 製造費(販売価格の4割)は会社の資金から。銀行の預金には手を付けない
+async function produce(c, co, price, qty) {
+  const cost = Math.ceil(price * 0.4) * qty;
+  must(co.money - await deposits(c, co.id) >= cost, `会社の資金が足りません(製造費${cost}φ)`);
+  await c.query('update companies set money=money-$1 where id=$2', [cost, co.id]);
+  await c.query('update gov set money=money+$1', [cost]);
+}
+
 const actions = {
+  async expand(c, me, b) {
+    const co = await ownCompany(c, me, b.id), sector = SECTORS[b.i];
+    must(sector && !co.sectors.includes(sector), '進出できません');
+    await pay(c, me.uid, 2000);
+    await c.query('update gov set money=money+2000');
+    await c.query('update companies set sectors=array_append(sectors,$1) where id=$2', [sector, co.id]);
+    await post(c, `${co.name}が${sector}業に進出しました`);
+  },
+  async product(c, me, b) {
+    const co = await ownCompany(c, me, b.id), price = num(b.price, 100000), qty = num(b.qty, 100);
+    must(co.sectors.includes(b.sector), '先にその業種へ進出してください');
+    const name = str(b.name, 50, '商品名'), body = str(b.body, 300, '説明');
+    await produce(c, co, price, qty);
+    await c.query('insert into products(company,name,body,price,stock,sector) values($1,$2,$3,$4,$5,$6)', [co.id, name, body, price, qty, b.sector]);
+  },
+  async restock(c, me, b) {
+    const p = (await c.query('select * from products where id=$1', [num(b.id)])).rows[0];
+    must(p, '商品がありません');
+    const co = await ownCompany(c, me, p.company), qty = num(b.qty, 100);
+    await produce(c, co, p.price, qty);
+    await c.query('update products set stock=stock+$1 where id=$2', [qty, p.id]);
+  },
+  async shop(c, me, b) {
+    const p = (await c.query('update products set stock=stock-1 where id=$1 and stock>0 returning *', [num(b.id)])).rows[0];
+    must(p, '売り切れです');
+    await pay(c, me.uid, p.price);
+    const tax = Math.floor(p.price * (await c.query('select rate from gov')).rows[0].rate / 100);
+    await c.query('update gov set money=money+$1', [tax]);
+    await c.query('update companies set money=money+$1 where id=$2', [p.price - tax, p.company]);
+    await c.query('insert into items(seller,title,body,price,buyer) values($1,$2,$3,$4,$1)', [me.uid, p.name, p.body, p.price]);
+    return '購入しました。フリマの持ち物に入っています';
+  },
+  async postad(c, me, b) {
+    const body = str(b.body, 100, '広告文'), days = num(b.days, 7);
+    await pay(c, me.uid, 500 * days);
+    await c.query('update gov set money=money+$1', [500 * days]);
+    await c.query(`insert into ads(uid,body,until) values($1,$2,now()+$3*interval '1 day')`, [me.uid, body, days]);
+  },
+  async givecard(c, me, b) {
+    const u = (await c.query('select uid from users where lower(uid)=lower($1) or lower(nick)=lower($1)', [str(b.to, 20, '相手')])).rows[0];
+    must(u && u.uid !== me.uid, '相手が見つかりません');
+    await c.query('insert into cards(owner,giver) values($1,$2) on conflict(owner,giver) do update set at=now()', [u.uid, me.uid]);
+    return '名刺を渡しました';
+  },
+  license: (c, me, b) => license(c, me, num(b.id)),
+  async bankrate(c, me, b) {
+    const d = Number(b.drate), l = Number(b.lrate);
+    must(Number.isInteger(d) && d >= 0 && d <= 2 && Number.isInteger(l) && l >= 0 && l <= 30, '預金は0〜2%、融資は0〜30%です');
+    const r = await c.query('update companies set drate=$1, lrate=$2 where id=$3 and owner=$4 and bank', [d, l, num(b.id), me.uid]);
+    must(r.rowCount, '社長だけが変更できます');
+  },
+  async bdeposit(c, me, b) {
+    const co = await bankOf(c, b.id), a = num(b.amount);
+    await pay(c, me.uid, a);
+    await c.query('update companies set money=money+$1 where id=$2', [a, co.id]);
+    await c.query('insert into bankdep(company,uid,amount) values($1,$2,$3) on conflict(company,uid) do update set amount=bankdep.amount+$3, at=now()', [co.id, me.uid, a]);
+  },
+  async bwithdraw(c, me, b) {
+    const co = await bankOf(c, b.id), a = num(b.amount);
+    must(co.money >= a, '銀行の手元資金が足りません');
+    const r = await c.query('update bankdep set amount=amount-$3 where company=$1 and uid=$2 and amount>=$3', [co.id, me.uid, a]);
+    must(r.rowCount, '預金が足りません');
+    await c.query('update companies set money=money-$1 where id=$2', [a, co.id]);
+    await give(c, me.uid, a);
+  },
+  async bborrow(c, me, b) {
+    const co = await bankOf(c, b.id), a = num(b.amount, 10000);
+    must(co.owner !== me.uid, '自分の銀行からは借りられません');
+    must(co.money - a >= Math.ceil(await deposits(c, co.id) * 0.3), '銀行は預金の30%を手元に残す必要があります');
+    const r = await c.query(`insert into bankloan values($1,$2,$3,$4,now()+interval '7 days') on conflict do nothing`, [co.id, me.uid, a, Math.ceil(a * (100 + co.lrate) / 100)]);
+    must(r.rowCount, 'この銀行には返済中の借入があります');
+    await c.query('update companies set money=money-$1 where id=$2', [a, co.id]);
+    await give(c, me.uid, a);
+  },
+  async brepay(c, me, b) {
+    const l = (await c.query('select * from bankloan where company=$1 and uid=$2', [num(b.id), me.uid])).rows[0];
+    must(l, '借入がありません');
+    await repayBank(c, l, l.owed);
+  },
+  buygood: (c, me, b) => trade(c, me, b, true),
+  sellgood: (c, me, b) => trade(c, me, b, false),
+  async plant(c, me, b) {
+    const id = Number(b.id), crop = CROPS[id];
+    must(crop, '作れません');
+    const r = await c.query(`insert into farms values($1,$2,now()+$3*interval '1 minute') on conflict do nothing`, [me.uid, id, crop[1]]);
+    must(r.rowCount, '生産中です');
+    await pay(c, me.uid, crop[0]);
+  },
+  async harvest(c, me, b) {
+    const id = Number(b.id), r = await c.query('delete from farms where uid=$1 and good=$2 and ready<=now()', [me.uid, id]);
+    must(r.rowCount, 'まだ収穫できません');
+    await c.query('insert into stock values($1,$2,$3) on conflict(uid,good) do update set qty=stock.qty+$3', [me.uid, id, CROPS[id][2]]);
+    return `${CROPS[id][2]}個できました。相場で売れます`;
+  },
+  async offerloan(c, me, b) {
+    const amount = num(b.amount, 100000), repay = num(b.repay, 150000), days = num(b.days, 30);
+    must(repay >= amount && repay <= Math.ceil(amount * 1.5), '返済額は貸す額の1〜1.5倍です');
+    await pay(c, me.uid, amount);
+    await c.query('insert into loans(lender,amount,owed,days) values($1,$2,$3,$4)', [me.uid, amount, repay, days]);
+  },
+  async takeloan(c, me, b) {
+    const l = (await c.query(`update loans set borrower=$1, due=now()+days*interval '1 day' where id=$2 and borrower is null and lender<>$1 returning *`, [me.uid, num(b.id)])).rows[0];
+    must(l, '借りられません');
+    await give(c, me.uid, l.amount);
+  },
+  async payloan(c, me, b) {
+    const l = (await c.query('delete from loans where id=$1 and borrower=$2 returning *', [num(b.id), me.uid])).rows[0];
+    must(l, '返済できません');
+    await pay(c, me.uid, l.owed); await give(c, l.lender, l.owed);
+  },
+  async cancelloan(c, me, b) {
+    const l = (await c.query('delete from loans where id=$1 and lender=$2 and borrower is null returning *', [num(b.id), me.uid])).rows[0];
+    must(l, '取り消せません');
+    await give(c, me.uid, l.amount);
+  },
+  async fund(c, me, b) {
+    await c.query(`insert into funds(uid,title,goal,ends) values($1,$2,$3,now()+$4*interval '1 day')`, [me.uid, str(b.title, 100, '企画'), num(b.goal, 1000000), num(b.days, 14)]);
+  },
+  async pledge(c, me, b) {
+    const a = num(b.amount, 100000);
+    const r = await c.query('update funds set raised=raised+$1 where id=$2 and not done and ends>now() and uid<>$3 and raised+$1<=10000000', [a, num(b.id), me.uid]);
+    must(r.rowCount, '支援できません');
+    await pay(c, me.uid, a);
+    await c.query('insert into pledges values($1,$2,$3)', [num(b.id), me.uid, a]);
+  },
+  async claim(c, me, b) {
+    const m = (await c.query(`select m.id,m.name,m.reward,
+    exists(select 1 from ledger l where l.uid=$1 and l.action=any(m.acts) and l.diff*m.sign>0 and (l.at at time zone 'Asia/Tokyo')::date=(now() at time zone 'Asia/Tokyo')::date) as done,
+    exists(select 1 from claims k where k.uid=$1 and k.mission=m.id and k.day=(now() at time zone 'Asia/Tokyo')::date) as claimed
+    from (values (0,'相場で商品を売る',200,array['sellgood'],1),(1,'フリマで何か買う',300,array['buy'],-1),(2,'送金・募金・支援をする',100,array['transfer','donate','pledge'],-1)) m(id,name,reward,acts,sign) order by m.id`, [me.uid])).rows[Number(b.id)];
+    must(m && m.done && !m.claimed, '受け取れません');
+    await c.query(`insert into claims values($1,(now() at time zone 'Asia/Tokyo')::date,$2)`, [me.uid, m.id]);
+    await give(c, me.uid, m.reward);
+    return `ミッション報酬${m.reward}φ`;
+  },
   async newgame(c, me, b) {
-    must(['shogi', 'chess', 'go'].includes(b.game), 'ゲームを選んでください');
-    let other = me.uid;
-    if (b.to) other = (await c.query('select uid from users where lower(uid)=lower($1) or lower(nick)=lower($1)', [str(b.to, 20, '相手')])).rows[0]?.uid;
-    must(other, '相手が見つかりません');
-    await c.query('insert into boards(game,black,white,state) values($1,$2,$3,$4)', [b.game, me.uid, other, JSON.stringify(setup(b.game))]);
+    must(['shogi', 'chess', 'go'].includes(b.game) && ['ai', 'public', 'friend', 'solo'].includes(b.mode), '選び直してください');
+    const bet = b.mode === 'solo' ? 0 : await stake(c, me, b.bet);
+    let white = null, invite = null;
+    if (b.mode === 'solo') white = me.uid;
+    if (b.mode === 'ai') white = 'AI';
+    if (b.mode === 'friend') {
+      invite = (await c.query('select uid from users where lower(uid)=lower($1) or lower(nick)=lower($1)', [str(b.to, 20, '相手')])).rows[0]?.uid;
+      must(invite && invite !== me.uid, '相手が見つかりません');
+    }
+    await pay(c, me.uid, bet);
+    await c.query('insert into boards(game,black,white,invite,stake,state) values($1,$2,$3,$4,$5,$6)', [b.game, me.uid, white, invite, bet, JSON.stringify(setup(b.game))]);
+  },
+  async joingame(c, me, b) {
+    const g = (await c.query('select * from boards where id=$1 and white is null and black<>$2 and (invite is null or invite=$2)', [num(b.id), me.uid])).rows[0];
+    must(g, '参加できません');
+    if (g.stake) await countBet(c, me.uid);
+    await pay(c, me.uid, g.stake);
+    await c.query('update boards set white=$1 where id=$2', [me.uid, g.id]);
   },
   async move(c, me, b) {
     const g = (await c.query('select * from boards where id=$1 and (black=$2 or white=$2)', [num(b.id), me.uid])).rows[0];
-    must(g && g.state.win === null, '対局がありません');
+    must(g && g.white && g.state.win === null, '対局がありません');
     must([g.black, g.white][g.state.turn] === me.uid, '相手の番です');
     play(g.game, g.state, b);
+    if (g.white === 'AI' && g.state.win === null) aiMove(g.game, g.state, aiLevel(g.stake));
+    if (g.state.win !== null) await payout(c, g);
     await c.query('update boards set state=$1 where id=$2', [JSON.stringify(g.state), g.id]);
   },
-  async endgame(c, me, b) { await c.query('delete from boards where id=$1 and (black=$2 or white=$2)', [num(b.id), me.uid]); },
+  async endgame(c, me, b) {
+    const g = (await c.query('select * from boards where id=$1 and (black=$2 or white=$2)', [num(b.id), me.uid])).rows[0];
+    must(g, '対局がありません');
+    if (!g.white) await give(c, g.black, g.stake);
+    else if (g.state.win === null) { g.state.win = g.black === me.uid ? 1 : 0; await payout(c, g); } // 途中でやめると投了
+    await c.query('delete from boards where id=$1', [g.id]);
+  },
   async pdeal(c, me, b) {
     must(!me.pk, '勝負の途中です');
     const bet = await wager(c, me, b), used = [];
@@ -368,7 +643,7 @@ const actions = {
   async work(c, me) {
     must(!me.worked_at || Date.now() - me.worked_at > 3600e3, '仕事は1時間に1回です');
     await c.query('update users set worked_at=now() where uid=$1', [me.uid]);
-    if (me.company) await c.query('update companies set money=money+100 where id=$1', [me.company]);
+    if (me.company) await c.query('update companies set money=money+100+20*cardinality(sectors) where id=$1', [me.company]);
     const wage = (me.company ? 150 : 100) + me.edu * 30;
     await give(c, me.uid, wage);
     return `給料${wage}を受け取りました`;
@@ -416,6 +691,7 @@ const actions = {
     await pay(c, me.uid, 1000);
     const r = await c.query('insert into companies(name,owner,money) values($1,$2,1000) returning id', [name, me.uid]);
     await c.query('update users set company=$1 where uid=$2', [r.rows[0].id, me.uid]);
+    if (b.bank === true) await license(c, me, r.rows[0].id);
   },
   async join(c, me, b) {
     const id = num(b.id);
@@ -433,7 +709,7 @@ const actions = {
     const co = (await c.query('select * from companies where id=$1 and owner=$2', [id, me.uid])).rows[0];
     must(co, '社長だけが支給できます');
     const members = (await c.query('select uid from users where company=$1', [id])).rows;
-    must(members.length && co.money >= a * members.length, '会社の資金が足りないか、社員がいません');
+    must(members.length && co.money - await deposits(c, id) >= a * members.length, '会社の資金が足りないか、社員がいません');
     await c.query('update companies set money=money-$1 where id=$2', [a * members.length, id]);
     for (const m of members) await give(c, m.uid, a);
   },
@@ -465,6 +741,7 @@ const actions = {
     const r = await c.query('update shares set qty=qty-$3 where uid=$1 and company=$2 and qty>=$3', [me.uid, id, q]);
     must(r.rowCount, '株が足りません');
     const got = Math.floor(s.money * q / s.total);
+    must(got <= Math.max(0, s.free), '会社の自由に使える資金が足りません');
     await c.query('update companies set money=money-$1 where id=$2', [got, id]);
     await give(c, me.uid, got);
     return `${q}株を${got}で売却`;
@@ -502,7 +779,8 @@ const actions = {
     await c.query('insert into chats(uid,dest,body) values($1,$2,$3)', [me.uid, u.uid, str(b.body, 300, 'メッセージ')]);
   },
   async remove(c, me, b) {
-    const q = { chat: 'delete from chats where id=$1 and (uid=$2 or ($3 and dest is null))',
+    const q = { ad: 'delete from ads where id=$1 and (uid=$2 or $3)',
+      chat: 'delete from chats where id=$1 and (uid=$2 or ($3 and dest is null))',
       item: 'delete from items where id=$1 and buyer is null and (seller=$2 or $3)',
       code: 'delete from codes where id=$1 and (uid=$2 or $3)' };
     must(Object.hasOwn(q, b.type), '削除できません');
@@ -518,7 +796,7 @@ const actions = {
     await c.query('delete from sessions where uid=$1 and token<>$2', [me.uid, me.session]);
   },
   async slot(c, me, b) {
-    const bet = stake(b.bet);
+    const bet = await stake(c, me, b.bet);
     must(me.money >= bet, '残高が足りません');
     const r = [0, 0, 0].map(() => ['🍒', '🔔', '⭐', '🍋', '💎'][randomInt(5)]), kinds = new Set(r).size;
     if (kinds === 1) await give(c, me.uid, bet * 10);
@@ -526,7 +804,7 @@ const actions = {
     return `${r.join('')} ${['大当たり！', 'セーフ', 'はずれ'][kinds - 1]}`;
   },
   async dice(c, me, b) {
-    const bet = stake(b.bet), pick = Number(b.pick);
+    const bet = await stake(c, me, b.bet), pick = Number(b.pick);
     must([0, 1].includes(pick), '丁か半を選んでください');
     must(me.money >= bet, '残高が足りません');
     const a = randomInt(1, 7), d = randomInt(1, 7), win = (a + d) % 2 === pick;
@@ -534,7 +812,7 @@ const actions = {
     return `${a}と${d}、${win ? '勝ち！' : '負け'}`;
   },
   async janken(c, me, b) {
-    const bet = stake(b.bet), hand = Number(b.hand);
+    const bet = await stake(c, me, b.bet), hand = Number(b.hand);
     must([0, 1, 2].includes(hand), '手を選んでください');
     must(me.money >= bet, '残高が足りません');
     const cpu = randomInt(3), r = (hand - cpu + 3) % 3; // 2=勝ち 1=負け
@@ -549,7 +827,7 @@ const views = {
   history: `select diff,action,to_char(at at time zone 'Asia/Tokyo','MM/DD HH24:MI') as at from ledger where uid=$1 order by id desc limit 50`,
   market: `select i.id,i.title,i.body,i.price,u.nick,i.buyer,i.value,i.seller=$1 as mine,i.buyer=$1 as owned from items i join users u on u.uid=i.seller
     where i.buyer is null or i.buyer=$1 order by i.id desc limit 100`,
-  company: `select c.id,c.name,c.money,u.nick,(select count(*) from users m where m.company=c.id) as members,
+  company: `select c.id,c.name,c.money,c.bank,c.sectors,c.owner=$1 as mine,u.nick,(select count(*) from users m where m.company=c.id) as members,
     (select coalesce(sum(qty),0) from shares s where s.company=c.id) as total,
     coalesce((select qty from shares s where s.company=c.id and s.uid=$1),0) as held
     from companies c join users u on u.uid=c.owner order by c.id desc limit 50`,
@@ -565,10 +843,29 @@ const views = {
   game: null,
   school: null,
   casino: null,
+  shop: `select p.id,p.name,p.body,p.price,p.stock,p.sector,c.name as company,c.owner=$1 as mine from products p join companies c on c.id=p.company order by p.id desc limit 100`,
+  ads: `select a.id,a.body,u.nick,a.uid=$1 as mine,to_char(a.until at time zone 'Asia/Tokyo','MM/DD HH24:MI') as at from ads a join users u on u.uid=a.uid where a.until>now() order by a.id desc limit 50`,
+  card: `select u.uid,u.nick,u.title,u.bio,u.edu,c.name as company,c.owner=u.uid as boss,u.uid=$1 as mine from users u left join companies c on c.id=u.company
+    where u.uid=$1 or u.uid in (select giver from cards where owner=$1) order by (u.uid=$1) desc, u.nick`,
+  bank: `select c.id,c.name,c.drate,c.lrate,c.money,c.owner=$1 as mine,
+    (select coalesce(sum(amount),0)::bigint from bankdep d where d.company=c.id) as total,
+    coalesce((select amount from bankdep d where d.company=c.id and d.uid=$1),0) as dep,
+    l.owed,to_char(l.due at time zone 'Asia/Tokyo','MM/DD HH24:MI') as due
+    from companies c left join bankloan l on l.company=c.id and l.uid=$1 where c.bank order by c.id desc limit 50`,
+  trade: `select g.id,g.name,g.price,coalesce(s.qty,0) as qty from goods g left join stock s on s.good=g.id and s.uid=$1 order by g.id`,
+  farm: `select g.id,g.name,f.ready is not null as busy,f.ready<=now() as done,to_char(f.ready at time zone 'Asia/Tokyo','MM/DD HH24:MI') as at
+    from goods g left join farms f on f.good=g.id and f.uid=$1 order by g.id`,
+  lend: `select l.id,l.amount,l.owed,l.days,l.borrower,l.lender=$1 as mine,l.borrower=$1 as debtor,a.nick,b.nick as bnick,to_char(l.due at time zone 'Asia/Tokyo','MM/DD HH24:MI') as at
+    from loans l join users a on a.uid=l.lender left join users b on b.uid=l.borrower where l.borrower is null or l.lender=$1 or l.borrower=$1 order by l.id desc limit 50`,
+  fund: `select f.id,f.title,f.goal,f.raised,u.nick,f.uid=$1 as mine,to_char(f.ends at time zone 'Asia/Tokyo','MM/DD HH24:MI') as at from funds f join users u on u.uid=f.uid where not f.done order by f.ends limit 50`,
+  mission: `select m.id,m.name,m.reward,
+    exists(select 1 from ledger l where l.uid=$1 and l.action=any(m.acts) and l.diff*m.sign>0 and (l.at at time zone 'Asia/Tokyo')::date=(now() at time zone 'Asia/Tokyo')::date) as done,
+    exists(select 1 from claims k where k.uid=$1 and k.mission=m.id and k.day=(now() at time zone 'Asia/Tokyo')::date) as claimed
+    from (values (0,'相場で商品を売る',200,array['sellgood'],1),(1,'フリマで何か買う',300,array['buy'],-1),(2,'送金・募金・支援をする',100,array['transfer','donate','pledge'],-1)) m(id,name,reward,acts,sign) order by m.id`,
   contact: `select q.id,q.subject,q.body,q.reply,q.email,u.uid,to_char(q.at at time zone 'Asia/Tokyo','MM/DD HH24:MI') as at
     from inquiries q left join users u on u.uid=q.uid where $1::text is null or q.uid=$1 order by q.id desc limit 100`,
-  board: `select g.*,a.nick as an,w.nick as wn from boards g join users a on a.uid=g.black join users w on w.uid=g.white
-    where g.black=$1 or g.white=$1 order by g.id desc limit 10`,
+  board: `select g.*,a.nick as an,coalesce(w.nick,g.white) as wn from boards g join users a on a.uid=g.black left join users w on w.uid=g.white
+    where g.black=$1 or g.white=$1 or (g.white is null and (g.invite is null or g.invite=$1)) order by g.id desc limit 30`,
   city: `select u.uid,u.nick,count(b.voter)::int as votes,(select rate from gov) as rate,(select money from gov) as treasury
     from users u left join ballots b on b.cand=u.uid where not u.banned group by u.uid order by votes desc,u.uid limit 100`,
   poll: `select p.id,p.title,u.nick,count(v.uid) filter(where v.yes)::int as yes,count(v.uid) filter(where not v.yes)::int as no,
@@ -660,7 +957,8 @@ app.get('/api/view/:tab', async (req, res) => {
   const me = await tx(async c => { await settle(c); return getMe(c, req.uid); });
   const sql = views[req.params.tab];
   me.admin = me.uid === process.env.ADMIN_ID;
-  res.json({ me, rows: sql ? (await db.query(sql, sql.includes('$2') ? [req.uid, String(req.query.room || '広場')] : sql.includes('$1') ? [me.admin && ['police', 'contact'].includes(req.params.tab) ? null : req.uid] : [])).rows : [] });
+  const ad = (await db.query(`select body from ads where until>now() order by md5(id::text||floor(extract(epoch from now())/600)::text) limit 1`)).rows[0]?.body;
+  res.json({ me, ad, rows: sql ? (await db.query(sql, sql.includes('$2') ? [req.uid, String(req.query.room || '広場')] : sql.includes('$1') ? [me.admin && ['police', 'contact'].includes(req.params.tab) ? null : req.uid] : [])).rows : [] });
 });
 app.post('/api/do/:action', async (req, res) => {
   must(Object.hasOwn(actions, req.params.action), '操作がありません');

@@ -138,3 +138,71 @@ export function play(game, s, m) {
     s.win = stalemate ? 'draw' : t; s.note = stalemate ? 'ステイルメイト' : '詰み';
   }
 }
+
+const VAL = { 歩: 1, 香: 3, 桂: 3, 銀: 5, 金: 6, 角: 8, 飛: 10, と: 6, 杏: 6, 圭: 6, 全: 6, 馬: 11, 龍: 13, '♟': 1, '♞': 3, '♝': 3, '♜': 5, '♛': 9 };
+// AIの強さ 0:ほぼランダム 1:1手読み 2:有力6手の応手まで読む 3:有力20手の応手まで読む
+export const aiLevel = bet => (bet > 10000 ? 3 : bet > 1000 ? 2 : bet > 100 ? 1 : 0);
+
+function candidates(game, s) {
+  const t = s.turn, moves = [], out = [];
+  if (game === 'go') {
+    const own = i => [i - 9, i + 9, i % 9 ? i - 1 : -1, i % 9 < 8 ? i + 1 : -1].filter(j => j >= 0 && j < 81).every(j => s.b[j][0] === String(t));
+    s.b.forEach((p, to) => { if (!p && !own(to)) moves.push({ to }); });
+  } else {
+    s.b.forEach((p, from) => { if (p[0] === String(t)) for (const to of targets(s, from)) moves.push({ from, to, promote: true }); });
+    for (const drop of new Set(s.hand[t])) s.b.forEach((p, to) => { if (!p) moves.push({ drop, to }); });
+  }
+  for (const m of moves) {
+    const c = structuredClone(s);
+    try { play(game, c, m); } catch (e) { if (e instanceof Bad) continue; throw e; }
+    out.push({ m, c });
+  }
+  return out;
+}
+// side から見た形勢
+function evaluate(game, c, side) {
+  if (c.win !== null) return c.win === side ? 1e6 : c.win === 'draw' ? 0 : -1e6;
+  if (game !== 'go') {
+    const sum = t => c.b.reduce((n, p) => n + (p[0] === String(t) ? VAL[p.slice(1)] || 0 : 0), 0) + c.hand[t].reduce((n, p) => n + (VAL[p] || 0), 0);
+    return sum(side) - sum(1 - side);
+  }
+  let score = (c.hand[side].length - c.hand[1 - side].length) * 10;
+  const seen = new Set();
+  c.b.forEach((p, i) => { // 呼吸点が1つの石の集まりは危ない
+    if (!p || seen.has(i)) return;
+    const g = new Set([i]), libs = new Set();
+    for (const x of g) for (const y of [x - 9, x + 9, x % 9 ? x - 1 : -1, x % 9 < 8 ? x + 1 : -1]) {
+      if (y < 0 || y > 80) continue;
+      if (!c.b[y]) libs.add(y); else if (c.b[y] === p) g.add(y);
+    }
+    g.forEach(x => seen.add(x));
+    const v = libs.size === 1 ? -4 * g.size : Math.min(libs.size, 4) * 0.3;
+    score += +p[0] === side ? v : -v;
+  });
+  return score;
+}
+export function aiMove(game, s, level = 1) {
+  const t = s.turn;
+  if (game === 'go' && s.passes) return play(game, s, { pass: true });
+  const list = candidates(game, s);
+  if (!list.length) return play(game, s, { pass: true });
+  for (const x of list) {
+    x.score = Math.random();
+    if (level === 0) continue;
+    x.score += evaluate(game, x.c, t) + (x.c.check ? 0.5 : 0);
+    if (game !== 'go' && attacked(x.c, x.m.to, 1 - t)) x.score -= VAL[x.c.b[x.m.to].slice(1)] || 0;
+  }
+  list.sort((a, b) => b.score - a.score);
+  let best = list[0];
+  if (level >= 2) {
+    const until = Date.now() + (level === 3 ? 4000 : 2000); // 他の人を待たせすぎない
+    let top = -Infinity;
+    for (const x of list.slice(0, level === 3 ? 20 : 6)) {
+      let worst = evaluate(game, x.c, t);
+      if (x.c.win === null) for (const r of candidates(game, x.c)) worst = Math.min(worst, evaluate(game, r.c, t));
+      if (worst + Math.random() * 0.3 > top) { top = worst; best = x; }
+      if (Date.now() > until) break;
+    }
+  }
+  Object.assign(s, best.c);
+}

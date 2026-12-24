@@ -29,34 +29,56 @@ nav:empty{display:none}nav button::before{content:attr(data-icon);font-size:1.4r
 .board{display:grid;max-width:420px;margin:auto;border:1px solid #765}.board button{aspect-ratio:1;margin:0;padding:0;min-width:0;border-radius:0;background:#e9c984;color:#111;border:1px solid #765;font-size:min(6vw,26px)}
 .board .p1.sg{transform:rotate(180deg)}.board .p0:not(.sg):not(.go),.board .go.p1{color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.board .on{background:#ffb547}
 #close::before{content:'✕'}
-/* Windows: 壁紙+ウィンドウ+タスクバー */
-[data-os=win]{--bg:radial-gradient(circle at 70% 20%,#7cc4ff,#0a4a9c 60%,#06244f)}
-[data-os=win] main{background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 40px #0007;overflow:hidden}
-[data-os=win] header{border-bottom:1px solid var(--line);padding-right:0}[data-os=win] #close{background:none;border:0;border-radius:0;color:var(--ink);margin:0;width:46px}[data-os=win] #close:hover{background:#c42b1c;color:#fff}
-[data-os=win] nav{justify-content:center;gap:4px}[data-os=win] nav button[aria-current]{border-bottom:3px solid var(--ac)}
-/* macOS: メニューバー+信号ボタン+Dock */
-[data-os=mac]{--bg:linear-gradient(160deg,#f7b267,#d9668b 45%,#4a4e9d);--r:10px;--br:7px;--ir:13px;--ac:#0a7aff;--font:-apple-system,'Hiragino Sans',sans-serif}
-[data-os=mac] main{background:var(--card);border-radius:12px;box-shadow:0 20px 50px #0008}
-[data-os=mac] header{border-bottom:1px solid var(--line);text-align:center}[data-os=mac] #close{order:-1;width:14px;height:14px;padding:0;border-radius:50%;background:#ff5f57;border:0;box-shadow:21px 0 #febc2e,42px 0 #28c840;margin-right:46px}[data-os=mac] #close::before{content:''}
-[data-os=mac] nav{left:50%;right:auto;transform:translateX(-50%);bottom:8px;gap:8px;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px #0005}
-[data-os=mac] nav button{font-size:0;min-width:44px}[data-os=mac] nav button::before{font-size:2rem}[data-os=mac] nav button[aria-current]::after{content:'';width:5px;height:5px;border-radius:50%;background:var(--ink)}
-/* iOS: 大見出し+グループリスト+タブバー */
-[data-os=ios]{--r:14px;--br:12px;--ir:14px;--ac:#007aff;--font:-apple-system,'Hiragino Sans',sans-serif}
-[data-os=ios] #bar{background:var(--bg)}[data-os=ios] header{flex-wrap:wrap}[data-os=ios] h1{order:2;flex-basis:100%;font-size:2.1rem}
-[data-os=ios] #close{background:none;border:0;color:var(--ac);padding:0;font-weight:400}[data-os=ios] #close::before{content:'‹ ホーム'}
-[data-os=ios] details,[data-os=ios] .card{border:0}[data-os=ios] nav button[aria-current]{color:var(--ac)}
-/* Android: 色付きアプリバー+丸ボタン+ピル型ナビ */
-[data-os=android]{--bg:#f4f0fa;--r:22px;--br:24px;--ir:50%;--ac:#6750a4;--font:Roboto,'Noto Sans JP',sans-serif}
-@media(prefers-color-scheme:dark){[data-os=android]{--bg:#141218;--card:#211f26}}
-[data-os=android] #bar,[data-os=android] header{background:var(--ac);color:#fff}[data-os=android] #bar select{background:var(--ac)}
-[data-os=android] body{padding-inline:0}[data-os=android] main{margin-top:0}[data-os=android] h1{font-size:1.35rem;font-weight:500}
-[data-os=android] #close{background:none;border:0;font-size:1.5rem;order:-1;padding:0 8px}[data-os=android] #close::before{content:'←'}
-[data-os=android] details,[data-os=android] .card{border:0;box-shadow:0 1px 4px #0003}
-[data-os=android] nav button::before{padding:0 14px;border-radius:20px}[data-os=android] nav button[aria-current]::before{background:#6750a444}
+.apps{grid-template-columns:repeat(4,1fr)}.app small{font-size:.72rem}.app span{background:hsl(var(--h) 68% 52%)}
+#home input{width:100%;border-radius:30px;margin:0 0 8px;background:var(--card);color:var(--ink)}
+[data-app=desktop] header,[data-app=desktop] #me,[data-app=desktop] #forms{display:none}
+[data-app=desktop] main{background:none;border:0;box-shadow:none}
+/* Windows 11風: 中央のスタートメニューとタスクバー */
+[data-os=win]{--bg:radial-gradient(ellipse at 62% 45%,#1677ff 0 14%,#3f9dff 24%,#a9cbe4 52%,#8fb2cc);--r:8px;--ir:8px}
+[data-os=win] main{background:var(--card);border-radius:8px;box-shadow:0 12px 40px #0006}
+[data-os=win] #close{background:none;border:0;border-radius:0;color:var(--ink);margin:0;width:46px}
+[data-os=win][data-app=desktop] main{max-width:600px;background:color-mix(in srgb,var(--card) 90%,transparent);box-shadow:0 16px 50px #0006;padding:14px}
+[data-os=win] .apps{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}[data-os=win] .app span{background:none;box-shadow:none;height:40px}
+[data-os=win] .rec{display:grid;grid-template-columns:1fr 1fr;gap:4px}[data-os=win] .rec button,.foot button{background:none;border:0;color:var(--ink);text-align:left;margin:0;font-weight:500}
+.foot{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+[data-os=win] nav{justify-content:center;gap:2px;height:54px;padding:2px 150px 2px 2px}[data-os=win] nav button{font-size:0;min-width:42px}[data-os=win] nav button::before{font-size:1.5rem}[data-os=win] nav button[aria-current]{border-bottom:3px solid var(--ac);border-radius:4px}
+[data-os=win] #bar{inset:auto 4px 0 auto;height:54px;background:none;flex-direction:column;justify-content:center;align-items:end;z-index:6}[data-os=win] #clock{font-size:.7rem}
+/* macOS風: メニューバー、サイドバー付きウィンドウ、Dock */
+[data-os=mac]{--bg:linear-gradient(170deg,#c99ad0 0 20%,#e0679a 38%,#8b3fc0 55%,#3b1d9a 72%,#1c1466);--r:10px;--br:7px;--ir:13px;--ac:#0a7aff;--font:-apple-system,'Hiragino Sans',sans-serif}
+[data-os=mac] main,[data-os=mac][data-app=desktop] main{background:var(--card);border-radius:12px;box-shadow:0 20px 50px #0008;overflow:hidden}
+[data-os=mac] #close{order:-1;width:14px;height:14px;padding:0;border-radius:50%;background:#ff5f57;border:0;box-shadow:21px 0 #febc2e,42px 0 #28c840;margin-right:46px}[data-os=mac] #close::before{content:''}
+.lights{width:12px;height:12px;border-radius:50%;background:#ff5f57;box-shadow:19px 0 #febc2e,38px 0 #28c840;margin:2px 0 12px}
+.split{display:grid;grid-template-columns:120px 1fr;margin:-8px}.side{background:#b9a0e033;padding:12px 8px;min-height:380px}.side button{display:block;width:100%;background:none;border:0;color:var(--ink);text-align:left;margin:0;padding:6px 8px;font-weight:500}.side button[aria-current]{background:#8884}
+[data-os=mac] .split .apps{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));align-content:start;padding:12px}
+[data-os=mac] .split .app{align-items:start;justify-content:space-between;min-height:84px;border-radius:10px;padding:8px;color:#fff;background:hsl(var(--h) 65% 48%)}[data-os=mac] .split .app span{width:auto;height:auto;background:none;box-shadow:none;font-size:1.5rem}
+[data-os=mac] nav{left:50%;right:auto;width:max-content;max-width:96vw;overflow-x:auto;transform:translateX(-50%);bottom:6px;gap:4px;border:1px solid #fff6;border-radius:18px;background:#c4a0f099}
+[data-os=mac] nav button{font-size:0;min-width:44px}[data-os=mac] nav button::before{font-size:2rem}
+/* iOS風: ウィジェット、4列アイコン、すりガラスのDock */
+[data-os=ios]{--r:18px;--br:12px;--ir:14px;--ac:#007aff;--font:-apple-system,'Hiragino Sans',sans-serif}
+[data-os=ios][data-app=desktop],[data-os=ios][data-app=login]{--bg:linear-gradient(160deg,#f28a2e,#d9534f 40%,#5b4b9a 75%,#2a5a8c)}
+[data-os=ios][data-app=desktop] #bar{background:none;color:#fff}
+[data-os=ios] h1{font-size:2rem;order:2;flex-basis:100%}[data-os=ios] header{flex-wrap:wrap}
+[data-os=ios] #close{background:none;border:0;color:var(--ac);padding:0}[data-os=ios] #close::before{content:'‹ ホーム'}
+[data-os=ios] #home .app{color:#fff}
+.widgets{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}.widgets button{aspect-ratio:2/1.5;margin:0;border:0;border-radius:22px;background:#111c;color:#fff;text-align:left;white-space:pre-line;font-size:1rem}
+[data-os=ios] nav{left:12px;right:12px;bottom:10px;border:0;border-radius:28px;background:#ffffff55;backdrop-filter:blur(20px)}[data-os=ios] nav button{font-size:0}[data-os=ios] nav button::before{font-size:2.2rem}[data-os=ios] nav button[aria-current]{background:#0002;border-radius:14px}
+/* Android風: 検索バー、丸アイコン、3ボタン */
+[data-os=android]{--bg:#f4f0fa;--r:22px;--br:24px;--ir:50%;--ac:#1a73e8;--font:Roboto,'Noto Sans JP',sans-serif}
+[data-os=android][data-app=desktop],[data-os=android][data-app=login]{--bg:radial-gradient(ellipse at 15% 40%,#2b4a78 0,transparent 40%),#070b16}
+[data-os=android] #bar{background:#000;color:#fff}[data-os=android] #bar select{background:#000}
+[data-os=android] .app span{background:#fff;border-radius:50%}[data-os=android] #home .app{color:#fff}
+[data-os=android] #home input{background:#f1f3f4;color:#222;padding:12px 20px}[data-os=android] #home .apps{margin-top:18vh;row-gap:20px}
+[data-os=android] #close{background:none;border:0;color:var(--ink);font-size:1.5rem;order:-1;padding:0 8px}[data-os=android] #close::before{content:'←'}
+[data-os=android] nav{background:#000;border:0}[data-os=android] nav button{color:#fff;font-size:0;flex:1}[data-os=android] nav button::before{font-size:1.3rem}
+.tabs{display:flex;gap:4px;background:var(--line);padding:4px;border-radius:var(--br)}.tabs button{flex:1;margin:0;padding:8px 2px;background:none;border:0;color:var(--ink);font-size:.8rem}.tabs button[aria-current]{background:var(--card);box-shadow:0 1px 4px #0004}
+.setup{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.setup>*{margin:0;width:100%}.setup button{grid-column:1/-1}
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:var(--br);padding:9px}
+#ad{background:#fff3c4;color:#3b2f00;border-radius:var(--br);padding:8px 12px;margin:6px 0;font-size:.85rem}#ad:empty{display:none}
+[data-card]{aspect-ratio:1.75;max-width:360px;border-top:6px solid var(--ac);box-shadow:0 4px 12px #0003}
 </style>
 <div id="bar"><span id="clock"></span><select id="os" aria-label="画面のスタイル"><option value="win">Windows</option><option value="mac">macOS</option><option value="ios">iOS</option><option value="android">Android</option></select></div>
 <main><header><h1 id="title">HUSKY</h1><button id="close" type="button" aria-label="ホーム画面に戻る" hidden></button></header><div id="body"><div id="me"></div>
-<div id="msg" role="status"></div><div id="forms"></div><div id="list"></div></div></main><nav id="nav"></nav>
+<div id="msg" role="status"></div><div id="ad"></div><div id="forms"></div><div id="list"></div></div></main><nav id="nav"></nav>
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, text, ...kids) => { const e = document.createElement(tag); e.textContent = text ?? ''; e.append(...kids); return e; };
@@ -65,8 +87,8 @@ const ua = navigator.userAgent;
 let saved; try { saved = localStorage.os; } catch {}
 const setOS = v => { document.documentElement.dataset.os = v; $('os').value = v; };
 setOS(saved || (/Android/.test(ua) ? 'android' : /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : /Mac/.test(ua) ? 'mac' : 'win'));
-$('os').onchange = e => { setOS(e.target.value); try { localStorage.os = e.target.value; } catch {} };
-const icons = { desktop: '🏠', home: '👛', history: '📒', market: '🛍️', company: '🏢', jobs: '📋', auction: '🔨', news: '📰', chat: '💬', dm: '✉️', code: '💻', game: '🎮', settings: '⚙️', props: '🏘️', school: '🎓', board: '♟️', contact: '📮', casino: '🎰', city: '🏛️', poll: '🗳️', police: '👮', people: '👥' };
+$('os').onchange = e => { setOS(e.target.value); if (me) open(tab); try { localStorage.os = e.target.value; } catch {} };
+const icons = { desktop: '🏠', home: '👛', history: '📒', market: '🛍️', company: '🏢', jobs: '📋', auction: '🔨', news: '📰', chat: '💬', dm: '✉️', code: '💻', game: '🎮', settings: '⚙️', props: '🏘️', school: '🎓', board: '♟️', contact: '📮', trade: '📈', shop: '🏬', ads: '📣', card: '📇', bank: '🏦', farm: '🌾', lend: '🤝', fund: '🚀', mission: '🎯', casino: '🎰', city: '🏛️', poll: '🗳️', police: '👮', people: '👥' };
 let tab = 'desktop', me, room = '広場';
 async function api(path, body) {
   const r = await fetch('/api/' + path, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -93,7 +115,7 @@ function form(label, fields, submit) {
   return box;
 }
 function auth() {
-  me = null; money = {}; $('nav').replaceChildren(); $('close').hidden = true; $('forms').className = ''; $('title').textContent = 'HUSKY'; $('nav').replaceChildren(); $('me').replaceChildren(); $('list').replaceChildren(); $('msg').textContent = '';
+  me = null; money = {}; $('ad').textContent = ''; document.documentElement.dataset.app = 'login'; $('nav').replaceChildren(); $('close').hidden = true; $('forms').className = ''; $('title').textContent = 'HUSKY'; $('nav').replaceChildren(); $('me').replaceChildren(); $('list').replaceChildren(); $('msg').textContent = '';
   const go = path => async d => { try { await api(path, d); open('desktop'); } catch (e) { $('msg').textContent = e.message; } };
   $('forms').replaceChildren(
     el('h2', 'ログイン'), form('ログイン', [['name', 'ID・ニックネーム・メール'], ['password', 'パスワード', 'password']], go('login')),
@@ -105,11 +127,11 @@ const simple = (name, label, fields) => form(label, fields, d => act(name, d));
 const amount = [['amount', '金額', 'number']];
 const ask = (label, name, id, key, q) => btn(label, () => { const v = prompt(q); if (v) act(name, { id, to: id, [key]: v }); });
 const del = (type, r) => r.mine || me.admin ? btn('削除', () => confirm('削除しますか？') && act('remove', { type, id: r.id })) : '';
-const names = { work: '仕事', bonus: 'ボーナス', transfer: '送金', deposit: '預金', withdraw: '引き出し', borrow: '借入', repay: '返済', buy: '売買', found: '起業', invest: '出資', salary: '給料', buyshare: '株購入', sellshare: '株売却', postjob: '依頼', approve: '依頼報酬', canceljob: '依頼取消', janken: 'じゃんけん', slot: 'スロット', dice: '丁半', scrap: '売却', buyprop: '不動産購入', collect: '家賃', title: '称号', study: '学費', roulette: 'ルーレット', race: '競馬', chinchiro: 'チンチロ', deal: 'ブラックジャック', hit: 'ブラックジャック', stand: 'ブラックジャック', donate: '募金', subsidy: '給付金', bid: '入札', settle: '精算', ticket: '宝くじ' };
+const names = { work: '仕事', bonus: 'ボーナス', transfer: '送金', deposit: '預金', withdraw: '引き出し', borrow: '借入', repay: '返済', buy: '売買', found: '起業', invest: '出資', salary: '給料', buyshare: '株購入', sellshare: '株売却', postjob: '依頼', approve: '依頼報酬', canceljob: '依頼取消', janken: 'じゃんけん', slot: 'スロット', dice: '丁半', scrap: '売却', buyprop: '不動産購入', collect: '家賃', title: '称号', study: '学費', roulette: 'ルーレット', race: '競馬', chinchiro: 'チンチロ', deal: 'ブラックジャック', newgame: '対局の賭け', expand: '業種進出', shop: '商品購入', postad: '広告費', license: '銀行免許', found: '起業', bdeposit: '銀行へ預金', bwithdraw: '銀行から引出', bborrow: '銀行融資', brepay: '銀行へ返済', buygood: '仕入れ', sellgood: '商品売却', plant: '生産費', offerloan: '融資', takeloan: '借り入れ(個人)', payloan: '返済(個人)', cancelloan: '融資取消', pledge: '支援', claim: 'ミッション', joingame: '対局の賭け', move: '対局の賞金', endgame: '対局の精算', hit: 'ブラックジャック', stand: 'ブラックジャック', donate: '募金', subsidy: '給付金', bid: '入札', settle: '精算', ticket: '宝くじ' };
 function game() {
   const bet = el('input'); bet.type = 'number'; bet.value = 10; bet.ariaLabel = '賭け金';
   const play = (label, name, extra) => btn(label, () => act(name, { bet: bet.value, ...extra }));
-  return [el('p', '賭け金（100まで。0なら賭けずに遊べる）'), bet,
+  return [el('p', '賭け金は0〜100000φ、賭けは1日20回まで（0φは無制限）'), bet,
     el('h3', '釣り（5分に1回）'), btn('🎣 釣る', () => act('fish', {})),
     el('h3', 'じゃんけん'), ...['グー', 'チョキ', 'パー'].map((h, i) => play(h, 'janken', { hand: i })),
     el('h3', 'スロット（3つ揃いで10倍もうけ）'), play('回す', 'slot'),
@@ -129,7 +151,7 @@ function casino() {
   const checks = (me.pk?.hand || []).map(n => { const i = el('input'); i.type = 'checkbox'; return el('label', sym(n), i); });
   const poker = [el('h3', 'ポーカー（残す札にチェック）'), ...(me.pk ? [...checks, play('交換する', 'pdraw', () => ({ hold: checks.flatMap((l, i) => l.querySelector('input').checked ? [i] : []) }))] : [play('配る', 'pdeal')]),
     el('h3', 'ハイ＆ロー'), ...(me.hl ? [el('p', `今の札: ${me.hl.card}（1〜13）`), play('ハイ', 'hlguess', () => ({ high: true })), play('ロー', 'hlguess', () => ({ high: false }))] : [play('札をめくる', 'hlstart')])];
-  return [...poker, el('p', 'ゲーム内通貨のみ。賭け金は100まで（0なら賭けずに遊べる）'), bet,
+  return [...poker, el('p', 'ゲーム内通貨のみ。賭け金は0〜100000φ、賭けは1日20回まで（0φは無制限）'), bet,
     el('h3', 'ブラックジャック'),
     ...(me.bj ? [el('p', `あなた: ${me.bj.hand.map(face).join(' ')} / 親の見えている札: ${face(me.bj.up)}`), play('ヒット', 'hit'), play('スタンド', 'stand')] : [play('カードを配る', 'deal')]),
     el('h3', 'ルーレット（赤黒2倍、数字36倍）'), play('赤', 'roulette', () => ({ pick: 'red' })), play('黒', 'roulette', () => ({ pick: 'black' })), num, play('数字に賭ける', 'roulette', () => ({ pick: num.value })),
@@ -139,7 +161,7 @@ function casino() {
 let sel = {}, wantPro = false;
 function board(g) {
   const s = g.state, go = g.game === 'go', box = el('div', '', el('b', `${{ shogi: '将棋', chess: 'チェス', go: '囲碁' }[g.game]}　${g.an} 対 ${g.wn}`),
-    el('p', s.win === null ? `${s.turn ? g.wn + '（後手）' : g.an + '（先手）'}の番${s.check ? '　王手！' : ''}` : `${s.win === 'draw' ? '引き分け' : (s.win ? g.wn : g.an) + 'の勝ち'}（${s.note || ''}）`));
+    el('p', `賭け ${g.stake}φ` + (g.white === 'AI' ? `　AI: ${['初級', '中級', '上級', '最上級'][g.stake > 10000 ? 3 : g.stake > 1000 ? 2 : g.stake > 100 ? 1 : 0]}` : '')), el('p', !g.white ? '対戦相手を募集中' : s.win === null ? `${s.turn ? g.wn + '（後手）' : g.an + '（先手）'}の番${s.check ? '　王手！' : ''}` : `${s.win === 'draw' ? '引き分け' : (s.win ? g.wn : g.an) + 'の勝ち'}（${s.note || ''}）`));
   const grid = el('div'); grid.className = 'board'; grid.style.gridTemplateColumns = `repeat(${s.n},1fr)`;
   const promo = el('input'); promo.type = 'checkbox'; promo.checked = wantPro; promo.onchange = () => wantPro = promo.checked;
   const send = async m => { sel = {}; await act('move', { id: g.id, promote: promo.checked, ...m }); };
@@ -153,26 +175,87 @@ function board(g) {
     c.ariaLabel = `${Math.floor(i / s.n) + 1}段${i % s.n + 1}列 ${p ? (p[0] === '0' ? '先手' : '後手') + p[1] : '空き'}`;
     grid.append(c);
   });
+  if (!g.white) {
+    box.append(g.black === me.uid ? btn('募集を取り消す', () => act('endgame', { id: g.id }))
+      : btn(`参加する（賭け ${g.stake}φ）`, () => confirm(`${g.stake}φを賭けて対局しますか？`) && act('joingame', { id: g.id })));
+    return box;
+  }
   box.append(grid);
   if (g.game === 'shogi') box.append(el('label', '成る', promo), ...s.hand.flatMap((h, side) => [el('p', `${side ? '後手' : '先手'}の持ち駒`, ...h.map(p => btn(p, () => { if (side === s.turn) { sel = { id: g.id, drop: p }; refresh(); } })))]));
   if (go) box.append(el('p', `取った石 先手${s.hand[0].length} / 後手${s.hand[1].length}`), btn('パス', () => send({ pass: true })));
-  box.append(btn('対局を終了', () => confirm('終了しますか？') && act('endgame', { id: g.id })));
+  box.append(btn(s.win === null ? '投了して終了' : '片付ける', () => confirm('終了しますか？') && act('endgame', { id: g.id })));
   return box;
 }
 const contactForm = () => form('送信する', [['subject', '件名'], ['body', 'お問い合わせ内容', 'area'], ['email', '返信先メール（任意）', 'email']], async d => {
   try { const r = await api('contact', d); $('msg').textContent = r.msg; if (me) await refresh(); return true; } catch (e) { $('msg').textContent = e.message; }
 });
+const GROUPS = [['すべて', ''], ['お金', 'home history market shop trade auction company bank props lend fund'], ['しごと', 'mission farm jobs school'], ['まち', 'city poll people card ads news police'], ['あそび', 'game'], ['交流', 'chat dm code'], ['その他', 'contact settings']];
+const div = (cls, ...kids) => { const d = el('div', '', ...kids); d.className = cls; return d; };
+const logout = () => api('logout', {}).then(auth, fail);
+function homeScreen() {
+  const os = document.documentElement.dataset.os, all = Object.keys(pages).filter(k => k !== 'desktop');
+  const icon = k => { const b = btn('', () => open(k)), i = el('span', icons[k]); b.className = 'app'; b.style.setProperty('--h', all.indexOf(k) * 47); b.append(i, el('small', pages[k][0])); return b; };
+  const grid = div('apps', ...all.map(icon));
+  const search = el('input'); search.placeholder = 'アプリを検索'; search.ariaLabel = search.placeholder;
+  search.oninput = () => grid.querySelectorAll('.app').forEach(b => b.hidden = !b.textContent.includes(search.value));
+  let parts = [search, grid];
+  if (os === 'win') parts = [search, el('h2', 'ピン留め済み'), grid, el('h2', 'おすすめ'),
+    div('rec', ...['home', 'news', 'jobs', 'auction'].map(k => btn(`${icons[k]} ${pages[k][0]}`, () => open(k)))),
+    div('foot', btn(`👤 ${me.nick}`, () => open('settings')), btn('⏻ ログアウト', logout))];
+  if (os === 'mac') {
+    const side = div('side', div('lights'), ...GROUPS.map(([name, keys]) => {
+      const b = btn(name, () => { grid.replaceChildren(...(keys ? keys.split(' ') : all).map(icon)); side.querySelectorAll('button').forEach(x => x.ariaCurrent = x === b ? 'page' : null); });
+      if (!keys) b.ariaCurrent = 'page'; return b; }));
+    parts = [div('split', side, grid)];
+  }
+  if (os === 'ios') parts = [div('widgets', btn(`お財布\n${me.money.toLocaleString()}`, () => open('home')), btn(`預金\n${me.savings.toLocaleString()}`, () => open('home'))), grid];
+  const box = div('', ...parts); box.id = 'home'; return box;
+}
+let previous = 'desktop';
 const pages = {
+  shop: ['会社の商品', () => [el('p', '商品は「会社・株」の自分の会社から出せます。買った物はフリマで再出品できます。')],
+    r => el('div', '', el('b', `${r.name}　${r.price}φ`), el('p', `${r.company}（${r.sector}） / 残り ${r.stock}`), el('p', r.body),
+      r.stock ? btn('購入', () => confirm(`${r.price}φで購入しますか？`) && act('shop', { id: r.id })) : el('span', '売り切れ'),
+      r.mine ? ask('追加製造', 'restock', r.id, 'qty', '個数（100まで）') : '')],
+  ads: ['広告', () => [simple('postad', '広告を出す（1日500φ）', [['body', '広告文（100文字まで）'], ['days', '日数（1〜7）', 'number']])],
+    r => el('div', '', el('p', r.body), el('small', `${r.nick} / ${r.at}まで`), del('ad', r))],
+  card: ['名刺', () => [simple('givecard', '名刺を渡す', [['to', '相手のIDかニックネーム']]), el('p', '1枚目があなたの名刺です。ひとことは「住民」で変えられます。')],
+    r => { const d = el('div', '', el('small', r.company ? `${r.company}${r.boss ? '　代表' : ''}` : '無所属'), el('h3', `${r.nick}${r.mine ? '（自分）' : ''}`),
+      el('p', `${r.title || '住民'} / 資格Lv.${r.edu}`), el('p', `@${r.uid}　${r.bio}`)); d.dataset.card = 1; return d; }],
+  bank: ['住民の銀行', () => [el('p', '会社が経営する銀行です。預金は保証されず、手元資金が足りないと引き出せません。')],
+    r => el('div', '', el('b', `🏦 ${r.name}`), el('p', `預金利息 1日${r.drate}% / 融資利息 ${r.lrate}%（7日）`), el('p', `手元資金 ${r.money}φ / 預金総額 ${r.total}φ`),
+      el('p', `あなたの預金 ${r.dep}φ` + (r.owed ? ` / 返済 ${r.owed}φ（期限 ${r.due}）` : '')),
+      ask('預ける', 'bdeposit', r.id, 'amount', '金額'), ask('引き出す', 'bwithdraw', r.id, 'amount', '金額'),
+      r.owed ? btn('全額返済', () => act('brepay', { id: r.id })) : r.mine ? '' : ask('借りる', 'bborrow', r.id, 'amount', '借りる額（10000まで）'),
+      r.mine ? btn('利率を変える', () => { const drate = prompt('預金利息（1日0〜2%）', r.drate), lrate = drate !== null && prompt('融資利息（0〜30%）', r.lrate); if (lrate) act('bankrate', { id: r.id, drate, lrate }); }) : '')],
+  trade: ['相場', () => [el('p', '買うと値上がり、売ると値下がり。1時間ごとにも変動します。')],
+    r => el('div', '', el('b', `${r.name}　約${Math.round(r.price)}φ`), el('p', `在庫 ${r.qty}個`), ask('買う', 'buygood', r.id, 'qty', '個数（100まで）'), ask('売る', 'sellgood', r.id, 'qty', '個数（100まで）'))],
+  farm: ['生産', () => [el('p', '費用を払って時間が経つと商品ができます。相場で売れます。')],
+    r => { const [cost, min, n] = [[60, 10, 5], [300, 60, 10], [900, 180, 12], [3000, 720, 6]][r.id];
+      return el('div', '', el('b', r.name), el('p', `費用 ${cost}φ / ${min}分 / ${n}個`),
+        !r.busy ? btn('生産する', () => act('plant', { id: r.id })) : r.done ? btn('収穫する', () => act('harvest', { id: r.id })) : el('p', `完成予定 ${r.at}`)); }],
+  lend: ['個人融資', () => [simple('offerloan', '貸し出しを募集', [['amount', '貸す額', 'number'], ['repay', '返してもらう額（1.5倍まで）', 'number'], ['days', '期限（日）', 'number']]),
+      el('p', '期限を過ぎると、借りた人の所持金から自動で回収されます。')],
+    r => el('div', '', el('b', `${r.amount}φ → 返済 ${r.owed}φ`), el('p', `貸し手 ${r.nick} / 借り手 ${r.bnick || '募集中'} / ${r.borrower ? '期限 ' + r.at : r.days + '日'}`),
+      r.debtor ? btn('全額返す', () => act('payloan', { id: r.id })) : r.borrower ? '' : r.mine ? btn('取り消す', () => act('cancelloan', { id: r.id })) : btn('借りる', () => confirm(`${r.days}日以内に${r.owed}φ返します。借りますか？`) && act('takeloan', { id: r.id })))],
+  fund: ['クラファン', () => [simple('fund', '企画を立てる', [['title', '企画の内容'], ['goal', '目標額', 'number'], ['days', '期間（1〜14日）', 'number']]), el('p', '目標に届かなければ全員に返金されます。')],
+    r => el('div', '', el('b', r.title), el('p', `${r.nick} / ${r.raised}φ / 目標 ${r.goal}φ / 締切 ${r.at}`), r.mine ? '' : ask('支援する', 'pledge', r.id, 'amount', '支援額'))],
+  mission: ['ミッション', () => [el('p', '毎日更新。達成して報酬を受け取ろう。')],
+    r => el('div', '', el('b', `${r.name}　+${r.reward}φ`), r.claimed ? el('p', '受け取り済み') : r.done ? btn('受け取る', () => act('claim', { id: r.id })) : el('p', '未達成'))],
   contact: ['お問い合わせ', () => [el('p', '不具合、要望、困りごとを管理者に送れます。返信はこの画面に表示されます。'), contactForm()],
     r => el('div', '', el('b', r.subject), el('p', `${r.at}　${r.uid ? '@' + r.uid : '未ログイン'}${r.email ? '　' + r.email : ''}`), el('p', r.body),
       el('p', r.reply ? `返信: ${r.reply}` : '返信待ち'), me.admin ? ask('返信する', 'answerinq', r.id, 'reply', '返信内容') : '')],
-  board: ['対局', () => [el('p', '相手を空欄にすると1人で両側を指せます'), ...[['shogi', '将棋'], ['chess', 'チェス'], ['go', '囲碁（9路）']].map(([game, n]) =>
-    form(n + 'を始める', [['to', '相手のIDかニックネーム（任意）']], d => act('newgame', { game, ...d })))], board],
+  board: ['公式ゲーム', () => {
+    const pick = (label, list) => { const x = el('select', '', ...list.map(([v, t]) => { const o = el('option', t); o.value = v; return o; })); x.ariaLabel = label; return x; };
+    const game = pick('ゲーム', [['shogi', '将棋'], ['chess', 'チェス'], ['go', '囲碁（9路）']]);
+    const mode = pick('相手', [['ai', 'AIと対戦'], ['public', '公開して募集'], ['friend', '相手を指定'], ['solo', '1台で2人']]);
+    const bet = el('input'); bet.type = 'number'; bet.min = 0; bet.max = 100000; bet.value = 0; bet.ariaLabel = '賭け金（0〜100000φ）';
+    const to = el('input'); to.placeholder = '指定する相手のID'; to.ariaLabel = to.placeholder;
+    return [el('p', 'AIの強さは賭け金で決まります：〜100φ 初級 / 〜1000φ 中級 / 〜10000φ 上級 / それ以上 最上級'), el('p', '左から ゲーム・相手・賭け金（0〜100000φ）・指定相手'), div('setup', game, mode, bet, to,
+      btn('対局を始める', () => act('newgame', { game: game.value, mode: mode.value, bet: bet.value, to: to.value })))];
+  }, board],
   casino: ['カジノ', casino, () => ''],
-  desktop: ['HUSKY', () => [['お金', 'home history market auction company props'], ['しごと・まなび', 'jobs school'], ['まち', 'city poll people news police'], ['あそび', 'game casino board'], ['交流', 'chat dm code'], ['その他', 'contact settings']].flatMap(([name, keys]) => {
-    const grid = el('div'); grid.className = 'apps';
-    grid.append(...keys.split(' ').map(k => { const b = btn('', () => open(k)); b.append(el('span', icons[k]), pages[k][0]); return b; }));
-    return [el('h2', name), grid]; })],
+  desktop: ['HUSKY', () => []],
   home: ['お財布', () => [btn('働く(1時間に1回)', () => act('work', {})), btn('ログインボーナス', () => act('bonus', {})),
     simple('transfer', '送金', [['to', '相手のIDかニックネーム'], ...amount]),
     el('h3', '銀行(預金は1日1%、借入は利息10%)'),
@@ -184,9 +267,15 @@ const pages = {
     r => el('div', '', el('b', `${r.title}　${r.price}`), el('p', `${r.body}（出品者: ${r.nick}）`),
       r.owned ? el('span', '持ち物 ', ask('再出品', 'relist', r.id, 'price', '販売価格'), ask('贈る', 'gift', r.id, 'to', '相手のIDかニックネーム'), r.value ? btn(`${r.value}で換金`, () => act('scrap', { id: r.id })) : '')
       : r.mine ? '' : btn('購入', () => confirm(`${r.price}で購入しますか？`) && act('buy', { id: r.id })), r.owned ? '' : del('item', r))],
-  company: ['会社・株', () => [simple('found', '起業(1000)', [['name', '会社名']]), simple('invest', '所属会社に出資', amount), btn('退社', () => act('leave', {}))],
+  company: ['会社・株', () => [simple('found', '起業(1000)', [['name', '会社名']]), form('銀行会社を起業(6000φ)', [['name', '会社名']], d => act('found', { ...d, bank: true })), simple('invest', '所属会社に出資', amount), btn('退社', () => act('leave', {}))],
     r => el('div', '', el('b', r.name), el('p', `社長: ${r.nick} / 社員: ${r.members} / 資金: ${r.money}${me.company === r.id ? '（所属中）' : ''}`),
       el('p', `株価: 約${r.total > 0 ? Math.ceil(r.money / r.total) : r.money + 10} / 発行: ${r.total} / 保有: ${r.held}`),
+      r.bank ? el('p', '🏦 銀行') : r.mine ? btn('オプション：銀行にする（5000φ）', () => confirm('5000φで銀行免許を取りますか？') && act('license', { id: r.id })) : '',
+      el('p', `業種: ${r.sectors.join('・') || 'なし'}${r.bank ? '・銀行' : ''}`),
+      ...(r.mine ? ['食品', 'IT', '娯楽', '製造'].map((n, i) => r.sectors.includes(n) ? '' : btn(`${n}に進出（2000φ）`, () => confirm(`${n}業に進出しますか？`) && act('expand', { id: r.id, i }))) : []),
+      r.mine && r.sectors.length ? btn('商品を出す', () => {
+        const sector = prompt(`業種（${r.sectors.join('・')}）`, r.sectors[0]), name = sector && prompt('商品名'), body = name && prompt('説明'), price = body && prompt('販売価格φ'), qty = price && prompt('製造数（100まで。製造費は価格の4割）');
+        if (qty) act('product', { id: r.id, sector, name, body, price, qty }); }) : '',
       btn('入社', () => act('join', { id: r.id })),
       ask('株を買う', 'buyshare', r.id, 'qty', '何株？'), ask('株を売る', 'sellshare', r.id, 'qty', '何株？'),
       ask('全員に給料(社長)', 'salary', r.id, 'amount', '1人あたりの金額'))],
@@ -206,7 +295,7 @@ const pages = {
     r => el('p', '', el('b', `${r.nick} → ${r.dnick}： `), r.body, del('chat', r))],
   code: ['コード', () => [simple('code', '共有', [['title', 'タイトル'], ['body', 'コード', 'area']])],
     r => el('div', '', el('b', `${r.title}（${r.nick}）`), el('pre', r.body), btn('コピー', () => navigator.clipboard.writeText(r.body)), del('code', r))],
-  game: ['ゲーム', game],
+  game: ['公式ゲーム', game],
   props: ['不動産', () => [...[['屋台', 1000, 5], ['カフェ', 5000, 30], ['ビル', 20000, 140]].map(([n, p, y], kind) =>
       btn(`${n}を買う（${p} / 毎時+${y}）`, () => confirm(`${n}を${p}で買いますか？`) && act('buyprop', { kind }))),
     btn('💰 家賃を回収（最大24時間分）', () => act('collect', {})), el('h3', '持っている物件')],
@@ -241,22 +330,35 @@ async function refresh() {
   const sig = JSON.stringify([d, sel]);
   if (shown?.sig === sig) return; // 変化がなければ描き直さない
   $('me').replaceChildren(...[['money', '所持金'], ['savings', '預金'], ['debt', '借金']].map(([key, name]) => {
-    const tile = el('span', name, el('b', me[key].toLocaleString())), diff = key in money ? me[key] - money[key] : 0;
+    const tile = el('span', name, el('b', me[key].toLocaleString() + 'φ')), diff = key in money ? me[key] - money[key] : 0;
     if (diff) { const m = el('em', (diff > 0 ? '+' : '') + diff); if (diff < 0) m.className = 'down'; tile.append(m); }
     money[key] = me[key]; return tile; }));
+  $('ad').textContent = d.ad ? `【広告】${d.ad}` : '';
+  if (at === 'desktop') { $('list').replaceChildren(homeScreen()); shown = { sig, rows: [] }; return; }
   const rows = d.rows.map(r => JSON.stringify(r));
   $('list').replaceChildren(...d.rows.map((r, i) => { const e = pages[at][2](r); e.className = 'card' + (shown && !shown.rows.includes(rows[i]) ? ' new' : ''); return e; }));
   shown = { sig, rows };
 }
 async function open(name) {
-  tab = name; shown = null; $('msg').textContent = '';
+  if (tab !== name) previous = tab;
+  tab = name; shown = null; sel = {}; $('msg').textContent = '';
   if (location.hash.slice(1) !== name) history.pushState(null, '', '#' + name); // 戻るボタン対応 $('title').textContent = name === 'desktop' ? 'HUSKY' : pages[name][0]; $('list').replaceChildren();
-  $('nav').replaceChildren(...[['desktop', 'ホーム'], ['home', 'お財布'], ['market', 'フリマ'], ['chat', 'トーク'], ['settings', '設定']].map(([k, label]) => {
-    const b = btn(label, () => open(k)); b.dataset.icon = icons[k]; if (k === name) b.ariaCurrent = 'page'; return b; }));
+  const os = document.documentElement.dataset.os;
+  document.documentElement.dataset.app = name;
+  const dock = { win: 'desktop home market chat settings', mac: 'desktop home market company chat dm game settings', ios: name === 'desktop' ? 'home market chat settings' : 'desktop home market chat settings' }[os];
+  const item = (label, icon, fn) => { const x = btn(label, fn); x.dataset.icon = icon; x.ariaLabel = label; return x; };
+  $('nav').replaceChildren(...(os === 'android'
+    ? [item('戻る', '◀', () => history.back()), item('ホーム', '●', () => open('desktop')), item('直前のアプリ', '■', () => open(previous))]
+    : dock.split(' ').map(k => { const x = item(k === 'desktop' ? 'ホーム' : pages[k][0], k === 'desktop' && os === 'win' ? '▦' : icons[k], () => open(k)); if (k === name) x.ariaCurrent = 'page'; return x; })));
   $('close').hidden = name === 'desktop';
   $('close').onclick = () => open('desktop');
   
   $('forms').replaceChildren(...pages[name][1]());
+  if (['game', 'casino', 'board'].includes(name)) {
+    const tabs = div('tabs', ...[['game', 'ミニゲーム'], ['casino', 'カード・カジノ'], ['board', '将棋・チェス・囲碁']].map(([k, label]) => {
+      const x = btn(label, () => open(k)); if (k === name) x.ariaCurrent = 'page'; return x; }));
+    $('forms').prepend(tabs);
+  }
   const boxes = $('forms').querySelectorAll('details'); if (boxes.length === 1 || name === 'chat') boxes[boxes.length - 1].open = true;
   await refresh().catch(fail);
 }
